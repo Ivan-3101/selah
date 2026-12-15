@@ -1,0 +1,10 @@
+﻿node_modules/
+dist/
+*.pdf
+.env*
+*.local
+*.log
+.vscode/
+.DS_Store
+test-results/
+.playwright/
