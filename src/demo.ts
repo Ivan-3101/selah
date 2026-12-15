@@ -35,6 +35,22 @@ export function compose(ctx: AudioContext) {
       right[j] += env * wave * (1 + pan)
     }
   }
+  // Short filtered noise for hats and a lower, longer snare tail.
+  let seed = 53
+  function percussion(start: number, snare: boolean, volume: number) {
+    const length = snare ? 0.19 : 0.065
+    let previous = 0
+    for (let i = 0; i < length * rate; i++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+      const noise = seed / 2147483648 - 1
+      const signal = snare ? noise : noise - previous
+      previous = noise
+      const j = Math.floor(start * rate) + i
+      const sample = signal * volume * Math.exp((-6 * i) / (length * rate))
+      left[j] += sample
+      right[j] += sample * 0.85
+    }
+  }
   for (let bar = 0; bar < 16; bar++) {
     const at = bar * 8 * beat
     const chord = chords[bar % 4]
@@ -49,8 +65,13 @@ export function compose(ctx: AudioContext) {
         voice(time, 1.8, pitch, 0.09, 0.012, (step % 3) * 0.35 - 0.35)
         voice(time + 0.5625, 1.6, pitch, 0.035, 0.04, 0.42)
       }
-      if (step % 4 === 0 && bar < 15)
-        voice(time, 0.52, 31, 0.32, 0.004, 0, true)
+      if (bar < 15 && step % 2 === 1) percussion(time, false, 0.04)
+      if (bar < 15 && step % 4 === 2) {
+        percussion(time, true, 0.13)
+        voice(time, 0.23, 54, 0.14, 0.002, 0)
+      }
+      if (bar < 15 && (step % 4 === 0 || (step === 11 && bar % 2 === 1)))
+        voice(time, 0.52, 31, 0.43, 0.004, 0, true)
     }
   }
   return song

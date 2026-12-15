@@ -1,5 +1,5 @@
 import { compose } from './demo'
-import { measure } from './spectrum'
+import { bands, measure } from './spectrum'
 
 export type Kind = 'demo' | 'file' | 'screen'
 const silence = { bass: 0, mids: 0, highs: 0 }
@@ -12,7 +12,8 @@ export class Player {
   private context?: AudioContext
   private analyser?: AnalyserNode
   private gain?: GainNode
-  private bins = new Uint8Array(1024)
+  private bins = new Float32Array(1024)
+  readonly detail = new Float32Array(bands)
   private demo?: AudioBuffer
   private buffer?: AudioBuffer
   private source?: AudioBufferSourceNode
@@ -36,7 +37,7 @@ export class Player {
       const ctx = (this.context = new AudioContext())
       this.analyser = ctx.createAnalyser()
       this.analyser.fftSize = 2048
-      this.analyser.smoothingTimeConstant = 0.69
+      this.analyser.smoothingTimeConstant = 0.08
       this.gain = ctx.createGain()
       this.gain.gain.value = this.volume
       this.gain.connect(ctx.destination)
@@ -159,8 +160,16 @@ export class Player {
   }
 
   energy() {
-    if (!this.playing || !this.analyser) return silence
-    this.analyser.getByteFrequencyData(this.bins)
-    return measure(this.bins, this.context!.sampleRate, this.analyser.fftSize)
+    if (!this.playing || !this.analyser) {
+      this.detail.fill(0)
+      return silence
+    }
+    this.analyser.getFloatFrequencyData(this.bins)
+    return measure(
+      this.bins,
+      this.context!.sampleRate,
+      this.analyser.fftSize,
+      this.detail,
+    )
   }
 }
