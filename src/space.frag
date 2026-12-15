@@ -1,4 +1,4 @@
-﻿varying vec2 coord;
+varying vec2 coord;
 float hash(vec2 p){
   vec3 a = fract(p.xyx*vec3(.1031,.1030,.0973));
   a += dot(a,a.yzx+33.33);

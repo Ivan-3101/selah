@@ -1,4 +1,4 @@
-﻿varying vec3 color;
+varying vec3 color;
 varying float flare;
 void main(){
   float x=position.x, y=position.y, z=position.z;

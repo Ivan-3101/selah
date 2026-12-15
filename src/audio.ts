@@ -1,4 +1,4 @@
-﻿import { compose } from './demo'
+import { compose } from './demo'
 import { measure } from './spectrum'
 
 export type Kind = 'demo' | 'file' | 'screen'
@@ -8,7 +8,7 @@ export class Player {
   kind: Kind = 'demo'
   title = 'Celestial Drift'
   playing = false
-  volume = .65
+  volume = 0.65
   private context?: AudioContext
   private analyser?: AnalyserNode
   private gain?: GainNode
@@ -22,18 +22,21 @@ export class Player {
   private started = 0
   changed = () => {}
 
-  get duration() { return this.buffer?.duration ?? 96 }
+  get duration() {
+    return this.buffer?.duration ?? 96
+  }
   get position() {
-    const elapsed = this.playing && this.context ? this.context.currentTime - this.started : 0
+    const elapsed =
+      this.playing && this.context ? this.context.currentTime - this.started : 0
     return (this.offset + elapsed) % this.duration
   }
 
   private async ready() {
     if (!this.context) {
-      const ctx = this.context = new AudioContext()
+      const ctx = (this.context = new AudioContext())
       this.analyser = ctx.createAnalyser()
       this.analyser.fftSize = 2048
-      this.analyser.smoothingTimeConstant = .69
+      this.analyser.smoothingTimeConstant = 0.69
       this.gain = ctx.createGain()
       this.gain.gain.value = this.volume
       this.gain.connect(ctx.destination)
@@ -48,7 +51,7 @@ export class Player {
     this.source = undefined
     this.input?.disconnect()
     this.input = undefined
-    this.stream?.getTracks().forEach(track => track.stop())
+    this.stream?.getTracks().forEach((track) => track.stop())
     this.stream = undefined
     this.playing = false
   }
@@ -56,7 +59,7 @@ export class Player {
   private play() {
     const ctx = this.context!
     if (this.kind === 'demo') this.buffer = this.demo ??= compose(ctx)
-    const node = this.source = ctx.createBufferSource()
+    const node = (this.source = ctx.createBufferSource())
     node.buffer = this.buffer!
     node.loop = true
     node.connect(this.analyser!)
@@ -69,7 +72,9 @@ export class Player {
 
   async select(file?: File) {
     const ctx = await this.ready()
-    const decoded = file ? await ctx.decodeAudioData(await file.arrayBuffer()) : undefined
+    const decoded = file
+      ? await ctx.decodeAudioData(await file.arrayBuffer())
+      : undefined
     this.clear()
     this.kind = file ? 'file' : 'demo'
     this.title = file ? file.name.replace(/\.[^.]+$/, '') : 'Celestial Drift'
@@ -79,10 +84,20 @@ export class Player {
   }
 
   async capture() {
-    if (!navigator.mediaDevices?.getDisplayMedia) throw Error('Use desktop Chrome or Edge on HTTPS or localhost to share audio.')
-    const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true, systemAudio: 'include' } as DisplayMediaStreamOptions)
+    if (!navigator.mediaDevices?.getDisplayMedia)
+      throw Error(
+        'Use desktop Chrome or Edge on HTTPS or localhost to share audio.',
+      )
+    const stream = await navigator.mediaDevices.getDisplayMedia({
+      video: true,
+      audio: true,
+      systemAudio: 'include',
+    } as DisplayMediaStreamOptions)
     try {
-      if (!stream.getAudioTracks().length) throw Error('No audio shared. Choose a tab or Entire Screen and enable audio sharing.')
+      if (!stream.getAudioTracks().length)
+        throw Error(
+          'No audio shared. Choose a tab or Entire Screen and enable audio sharing.',
+        )
       const ctx = await this.ready()
       const input = ctx.createMediaStreamSource(stream)
       this.clear()
@@ -93,12 +108,15 @@ export class Player {
       this.kind = 'screen'
       this.title = 'Shared audio'
       this.playing = true
-      stream.getTracks().forEach(track => track.onended = () => {
-        if (stream === this.stream) this.stopCapture()
-      })
+      stream.getTracks().forEach(
+        (track) =>
+          (track.onended = () => {
+            if (stream === this.stream) this.stopCapture()
+          }),
+      )
       this.changed()
     } catch (error) {
-      stream.getTracks().forEach(track => track.stop())
+      stream.getTracks().forEach((track) => track.stop())
       throw error
     }
   }
@@ -125,7 +143,7 @@ export class Player {
   }
 
   seek(time: number) {
-    this.offset = Math.max(0, Math.min(time, this.duration - .001))
+    this.offset = Math.max(0, Math.min(time, this.duration - 0.001))
     if (this.playing) {
       this.clear()
       this.play()
@@ -135,7 +153,8 @@ export class Player {
 
   setVolume(value: number) {
     this.volume = value
-    if (this.gain) this.gain.gain.setTargetAtTime(value, this.context!.currentTime, .02)
+    if (this.gain)
+      this.gain.gain.setTargetAtTime(value, this.context!.currentTime, 0.02)
     this.changed()
   }
 
