@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import type { Energy } from './spectrum'
+import { Response, type Energy } from './spectrum'
 import space from './space.frag?raw'
 import stars from './stars.vert?raw'
 
@@ -20,6 +20,23 @@ export type Options = {
 const common = `
 uniform float time, aspect, zoom, tilt, scale, mode, pixel;
 uniform vec3 sound, cold, mid, hot;
+uniform float hit, waveRadius, wavePower, sensitivity;
+uniform float spectrum[32];
+float note(float t){
+  float slot=clamp(t,0.,1.)*31.;
+  int i=int(slot);
+  return mix(spectrum[i],spectrum[min(31,i+1)],fract(slot))*sensitivity;
+}
+float haloRadius(float a, float band){
+  return .56+.216*band+.14*hit*cos(a*6.+time)+.036*sin(a*8.+time);
+}
+float front(float r){
+  float d = (r-waveRadius)*10.;
+  return wavePower*exp(-d*d);
+}
+float twist(float r){
+  return (.48*hit+.32*sound.y)*exp(-r*.9)+.17*front(r);
+}
 mat2 rot(float a) {return mat2(cos(a),sin(a),-sin(a),cos(a));}
 vec3 tint(float hue) {
   return mix(mix(cold,mid,smoothstep(.0,.65,hue)),hot,smoothstep(.65,1.,hue));
@@ -29,6 +46,7 @@ vec3 tint(float hue) {
 export function mount(
   canvas: HTMLCanvasElement,
   read: () => Energy,
+  detail: Float32Array,
   options: Options,
 ) {
   const renderer = new THREE.WebGLRenderer({
@@ -39,7 +57,13 @@ export function mount(
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 2)
   camera.position.z = 1
   const scene = new THREE.Scene()
+  const response = new Response()
   const u = {
+    hit: { value: 0 },
+    waveRadius: { value: 0 },
+    wavePower: { value: 0 },
+    spectrum: { value: response.spectrum },
+    sensitivity: { value: 1 },
     time: { value: 0 },
     aspect: { value: 1 },
     zoom: { value: 1 },
@@ -119,7 +143,7 @@ export function mount(
     angle += (e.clientX - drag) * 0.005
     drag = e.clientX
   }
-  const target = new THREE.Vector3()
+
   function draw(now: number) {
     const dt = Math.min(0.08, (now - previous) / 1000)
     previous = now
@@ -130,12 +154,18 @@ export function mount(
         key.value.set(colors[i]).convertLinearToSRGB(),
       )
     }
-    const { bass, mids, highs } = read()
-    target.set(bass, mids, highs).multiplyScalar(options.response)
-    u.sound.value.lerp(target, 1 - Math.exp(-dt * 13))
-    u.time.value += dt * options.speed * (1 + u.sound.value.y * 0.8)
+    const { bass, mids, highs } = response.update(read(), detail, dt)
+    const gain = options.response
+    u.sensitivity.value = gain
+    u.sound.value.set(bass, mids, highs).multiplyScalar(gain)
+    const hit = (u.hit.value = response.impact * gain)
+    u.waveRadius.value = 0.08 + response.age * 2.65
+    u.wavePower.value =
+      gain * response.strength * Math.max(0, 1 - response.age / 0.72)
+    u.time.value +=
+      dt * options.speed * (1 + gain * (mids * 1.65 + highs) + hit * 4)
     u.tilt.value = 0.34 + angle + 0.035 * Math.sin(u.time.value * 0.11)
-    u.scale.value = u.zoom.value * (1 + 0.065 * u.sound.value.x)
+    u.scale.value = u.zoom.value * (1 + 0.135 * bass * gain + 0.16 * hit)
     u.mode.value = options.scene
     geometry.setDrawRange(0, Math.round(options.density * 150000))
     renderer.render(scene, camera)

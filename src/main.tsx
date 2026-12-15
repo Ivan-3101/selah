@@ -163,7 +163,12 @@ function App() {
   useEffect(() => {
     player.changed = refresh
     try {
-      return mount(canvas.current!, () => player.energy(), settings)
+      return mount(
+        canvas.current!,
+        () => player.energy(),
+        player.detail,
+        settings,
+      )
     } catch {
       ready(false)
     }

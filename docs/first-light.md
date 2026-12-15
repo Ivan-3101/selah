@@ -1,4 +1,4 @@
-﻿# First light · From a sound to a star
+# First light · From a sound to a star
 
 Start with the demo playing in Genesis. Open visual settings, turn motion speed to zero and leave sensitivity up. The slow rotation stops, but changes in the sound still animate the galaxy. Now turn sensitivity to zero. That separates the two inputs to the animation, elapsed time and music.
 
@@ -12,7 +12,13 @@ Start with the demo playing in Genesis. Open visual settings, turn motion speed 
 
 The analyser computes a fast Fourier transform (FFT) over 2,048 samples. At 48,000 samples per second that covers roughly 43 milliseconds. Adjacent frequency bins are about 23.4 Hz apart. A 440 Hz tone lands near bin 19. A bin number only makes sense together with its sample rate, which is why the tests cover two common rates.
 
-[spectrum.ts](../src/spectrum.ts) groups the bins into bass, mids and highs. It computes the root mean square of the browser's scaled byte magnitudes in each group. These values drive animation and do not measure physical loudness or identify instruments.
+[spectrum.ts](../src/spectrum.ts) groups the bins into bass, mids and highs. It converts decibels to power, sums that power per band and takes the square root. This keeps a strong narrow note from disappearing in a wide band of empty bins. Alongside the three broad bands it fills 32 smaller logarithmic bands. The values control motion and do not identify instruments.
+
+### Why a kick feels different from a held note
+
+A loud bass note can last several seconds. Using its level alone would hold the galaxy open. Instead, each band tracks a recent peak and a moving average. A sudden rise above that average triggers an impact. It decays over a fraction of a second while a wave travels out from the center. A short cooldown stops the same attack from triggering twice. This detects changes in energy rather than estimating tempo, so a sharp guitar chord can trigger a wave too.
+
+Play the demo and switch to Halo. The same 32 bands that push stars along the spiral in Genesis now control different sections of the ring. In Tides, they raise peaks across the wave. Turn sensitivity to zero to see just the background animation.
 
 ## 3. Draw the galaxy
 
@@ -26,4 +32,4 @@ React handles buttons and labels. The renderer updates independently, so moving 
 
 In stars.vert, find the expression containing 3.55 and change that number to 5. The stars wind more tightly while the dust stays put. Make the same change in space.frag to bring them back together. Restore both values when done.
 
-For the desktop experiment, compare native Windows capture with the web version using the same three numbers defined by the Energy type. That lets us keep the rendering code while changing where the sound comes from.
+For the desktop experiment, compare native Windows capture with the web version using the same three broad levels and 32 detail bands. That lets us keep the rendering code while changing where the sound comes from.
