@@ -1,5 +1,5 @@
-name: Check SELAH
-on: [push, pull_request]
+﻿name: Check SELAH
+on: [pull_request]
 permissions:
   contents: read
 jobs:
