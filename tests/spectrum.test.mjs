@@ -16,4 +16,4 @@ for (const rate of [44100, 48000]) {
       assert.equal(Object.values(values).filter(Boolean).length, 1)
     }
   })
-})
+}
