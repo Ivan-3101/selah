@@ -1,16 +1,16 @@
 # SELAH · See the music
 
-[Public version on main](https://ivan-3101.github.io/selah/) · [How it works](docs/first-light.md) · [GPLv3](LICENSE)
+[Try SELAH live](https://ivan-3101.github.io/selah/) · [Engineering walkthrough](docs/first-light.md) · [GPL-3.0-only](LICENSE)
 
 SELAH turns your music into a moving 3D sphere. Play the original 96-second synth loop, open a song from your computer, or share audio from a browser tab or screen.
 
 ![Energy, a glowing sphere with arcs of light tracing its surface](docs/sphere.png)
 
-## Energy 2.0 preview
+## Try Energy 2.0
 
-Run this branch locally using the steps below. The public site tracks `main`.
+Open the [live demo](https://ivan-3101.github.io/selah/) and press **Play**. Watch the outline of the sphere on a bass hit, then follow the lightning across its surface. The tempo estimate appears after several regular beats.
 
-Start the demo and open **Visual settings**. Try Deformation at 35% and Lightning intensity at 140% to see the arcs move over a calmer surface. The tempo estimate appears next to the track after several regular beats.
+To see how the two effects work independently, open **Visual settings**. Try **Deformation** at 35% under **Sphere** and **Lightning intensity** at 140% under **Lighting**. The surface moves less while the arcs remain vivid.
 
 | Tab | What you can change |
 | --- | --- |
@@ -49,6 +49,14 @@ Use the arrows or dots to switch between **Energy**, **Original**, **Liquid Meta
 
 Click the sphere to restore hidden controls. Set motion speed and audio sensitivity to zero for a still image.
 
+## How sound becomes motion
+
+1. **Measure the sound.** The Web Audio API splits the signal into frequencies using a fast Fourier transform (FFT). [Spectrum analysis](src/spectrum.ts) converts decibels to linear power before combining frequencies into bass, mids, highs and 32 finer bands.
+2. **Follow the rhythm.** [Music analysis](src/music.ts) tracks sudden increases in energy to estimate tempo and detect builds and drops. A steady rhythm can still register at half or double its perceived tempo.
+3. **Draw each frame.** The [Three.js engine](src/engine.ts) passes those measurements to GLSL shaders running on the GPU through WebGL 2. Separate shaders [reshape the sphere](src/deform.glsl) and [draw lightning](src/arcs.vert), so each effect can respond differently to the same beat.
+
+React and TypeScript handle the [player](src/main.tsx) and [visual settings](src/Settings.tsx). The [engineering walkthrough](docs/first-light.md) covers the rendering pipeline in more detail.
+
 ## Run locally
 
 Use Node.js 24, npm and a WebGL 2 browser.
@@ -74,4 +82,4 @@ Copyright © 2026 Ivan Dsouza
 
 SELAH is free software under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`). You may use, modify and redistribute SELAH under those terms, including commercially. SELAH comes without warranty.
 
-Open **Visual settings** on the published site to download the corresponding source code and read the license. Third-party libraries, icons and fonts retain their own licenses. Each production build includes their notices in `THIRD-PARTY-NOTICES.txt`.
+Open **Visual settings** on the [live site](https://ivan-3101.github.io/selah/) to download the source ZIP for the exact commit running in your browser. You can also read the [published license](https://ivan-3101.github.io/selah/LICENSE.txt) and [third-party notices](https://ivan-3101.github.io/selah/THIRD-PARTY-NOTICES.txt). Libraries, icons and fonts retain their own licenses.
