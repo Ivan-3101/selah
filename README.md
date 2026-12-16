@@ -27,7 +27,9 @@ Presets use browser storage on the current origin. A different port, browser pro
 - **Audio source → Open audio file** decodes and loops a local track. Choose a single song, since decoding a long recording can use substantial memory.
 - **Audio source → Share screen audio** opens your browser's sharing prompt. For YouTube, select its tab with audio. For desktop playback on Windows, try Chrome or Edge, choose Entire Screen and turn on system audio. Use Stop sharing when finished.
 
-Screen sharing requests a video track because browsers require it. SELAH only analyzes audio. It never requests a microphone, reads screen frames, saves recordings or uploads your song. System audio may include notification sounds. Audio availability depends on the browser, device and content protections. Spotify playback is unverified.
+Screen sharing requests a video track because browsers require it. SELAH only analyzes audio. It never requests a microphone, reads screen frames, saves recordings or uploads your song. System audio may include notification sounds.
+
+Spotify playback worked in manual testing on Windows 11 using shared audio. Capture availability can vary by browser, device and content protections.
 
 ## Explore
 
