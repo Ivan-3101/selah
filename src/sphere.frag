@@ -72,7 +72,15 @@ void main(){
     vec3 plasma = mix(cold,mid,pool);
     float fire = exp(-bolt*5.)*.65 + (1.-smoothstep(.005,.024+.48*fwidth(bolt),bolt))*1.6;
     vec3 radiance = plasma*(.065+.23*pool+rim*1.6+.35*crest);
-    radiance += mix(plasma,ice,.37)*fire*(.65+sound.z+.6*pool);
+    // The central light is seen through the surface. Keep its pulse
+    // independent of the user-controlled geometric deformation.
+    float radius=length(viewPosition.xy);
+    float depth=1.-rim*.48;
+    float core=exp(-pow(radius/(.29+.11*sound.x+.064*hit),2.));
+    vec3 coreColour=mix(mid,hot,.68);
+    radiance += coreColour*core*depth*(.36+1.18*sound.x+.58*hit);
+    radiance += mix(plasma,ice,.37)*fire*lightning*(.52+sound.z+.42*pool);
+    radiance += plasma*lightning*.19*drive*exp(-bolt*2.);
     radiance += (ice+.2)*rim*rim*1.8 + hot*crest*.34;
     gl_FragColor=vec4(1.-exp(-radiance*1.13),1.);
     return;

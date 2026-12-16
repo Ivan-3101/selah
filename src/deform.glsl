@@ -17,15 +17,17 @@ float radiusAt(vec3 p) {
   float low = min(sound.x, 1.35);
   float middle = min(sound.y, 1.35);
   float top = min(sound.z, 1.35);
+  float detail=1.-.94*softness;
   if (mode == METAL) {
     // Larger, rounder waves keep reflections readable on the polished metal.
-    return 1. + .06*low + .04*impact + (.065+.103*low+.07*impact)*folds
-      + (.02+.043*middle)*lobes + .008*top*ripples + .042*ridge(p);
+    return 1. + deformation*(.06*low + .04*impact + (.065+.103*low+.07*impact)*folds
+      + (.02+.043*middle)*lobes + .008*top*ripples*detail + .042*ridge(p)*detail);
   }
   float r = 1. + .095 * low + .085 * impact;
   r += (.016 + .155 * low + .12 * impact) * folds;
-  r += (.008 + .112 * middle) * lobes;
-  r += .044 * top * ripples + .068 * level + .089 * ridge(p);
+  r += (.008 + .112 * middle*(1.-.5*softness)) * lobes;
+  r += (.044 * top * ripples + .068 * level)*detail + .089 * ridge(p)*(1.-.46*softness);
+  r=1.+deformation*(r-1.);
   // Roll off extreme peaks to keep the silhouette clear of the controls.
   return r > 1.18 ? 1.18 + .19*tanh((r-1.18)/.19) : r;
 }

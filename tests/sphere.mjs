@@ -14,9 +14,12 @@ try {
   const click = (name) =>
     page.getByRole('button', { name, exact: true }).click()
   await click('Visual settings')
+  await page.getByRole('slider', { name: 'Motion speed' }).press('Home')
+  await click('Camera')
+  await page.getByRole('slider', { name: 'Music-driven zoom' }).press('Home')
+  await click('Lighting')
   // Keep the palette fixed so the final silence can match the initial frame.
   await page.getByRole('switch', { name: 'Dynamic colours' }).uncheck()
-  await page.getByRole('slider', { name: 'speed', exact: true }).press('Home')
   await click('Close')
   await page.evaluate(() => {
     navigator.mediaDevices.getDisplayMedia = async () => {

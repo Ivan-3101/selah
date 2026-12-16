@@ -16,7 +16,15 @@ The analyser computes a fast Fourier transform (FFT) over 2,048 samples. At 48,0
 
 ### Why a kick feels different from a held note
 
-A loud bass note can last several seconds. Using its level alone would keep the sphere expanded. Instead, each band tracks a recent peak and a moving average. A sudden rise above that average triggers an impact. It decays over a fraction of a second while a wave travels out from the center. A short cooldown stops the same attack from triggering twice. This detects changes in energy rather than estimating tempo, so a sharp guitar chord can trigger a wave too.
+A loud bass note can last several seconds. Using its level alone would keep the sphere expanded. Instead, each band tracks a recent peak and a moving average. A sudden rise above that average triggers an impact. It decays over a fraction of a second while a wave travels out from the center. A short cooldown stops the same attack from triggering twice. A sharp guitar chord can trigger a wave too.
+
+### Listen over a longer window
+
+[music.ts](../src/music.ts) collects recent attacks, compares their spacing to candidate tempos between 60 and 180 BPM and weights stronger, more recent attacks more heavily. Wait a few seconds for enough evidence. Half-time, double-time, syncopated rhythms and very irregular music can give ambiguous estimates.
+
+The analyser tracks recent peaks across several seconds. Fast and slow averages show whether energy is rising, steady or falling. A sustained rise arms the drop detector. A strong returning bass attack can then trigger a short surge in lighting and zoom. A longer stretch of high energy gradually raises intensity, including during many choruses. This is an estimate of loud musical sections. It cannot identify the structure of a particular song.
+
+Turn off Adaptive response to compare the direct frequency response with this longer-term modulation.
 
 ## 3. Sculpt the sphere
 
@@ -28,14 +36,20 @@ To see why a highlight moves, imagine laying two tiny rulers across a patch of t
 
 The renderer in [engine.ts](../src/engine.ts) shares the same frequency measurements and colours across all four styles. Switching styles keeps audio playback and camera rotation continuous.
 
-- **Energy** combines a lightning pattern on the surface with 22 curved ribbons in 3D. The ribbons lift away from the sphere near their midpoints.
+- **Energy** combines a lightning pattern on the surface with 22 curved ribbons in 3D. Each ribbon has two forks attached to points on the same moving curve. Their height follows energy and treble. Bass changes the size and brightness of the central glow.
 - **Original** places flowing luminous contours on the moving surface.
 - **Liquid Metal** uses broader waves and reflects a simulated studio. The apparent bends in the lights follow the surface slopes.
 - **Wireframe** uses a sphere built from subdivided triangles. Inside each triangle the shader measures distance to its edges to draw glowing lines.
 
 With **Dynamic colours** on, the balance between bass and treble shifts the hue around a slower colour change driven by musical energy. Switching it off restores the selected palette.
 
-## 5. Try a small change
+## 5. Follow the light
+
+[lighting.ts](../src/lighting.ts) draws the sphere to a texture, extracts the brightest regions and blurs them at one third of the display resolution in each dimension. A second texture keeps the previous glow. It fades exponentially with elapsed time, leaving a trail as the arcs move. The final pass blends this light back into the sharp frame. To bypass the extra passes, set Glow intensity and Light trails to zero.
+
+The camera orbits the centre in spherical coordinates. Horizontal drag changes longitude and vertical drag changes latitude. A damped zoom combines your scroll position and a small pulse from bass, with the strength controlled separately.
+
+## 6. Try a small change
 
 In deform.glsl, find the line that adds ripples to the radius. Halve the coefficient multiplying the treble term and listen to a passage with cymbals. The fine texture should soften while the large bass-driven folds remain. Restore the value when done.
 

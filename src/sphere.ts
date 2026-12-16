@@ -1,3 +1,5 @@
+import { makeLighting } from './lighting'
+import type { Options } from './options'
 import * as THREE from 'three'
 import vertex from './sphere.vert?raw'
 import fragment from './sphere.frag?raw'
@@ -9,7 +11,7 @@ import arcsFragment from './arcs.frag?raw'
 function ribbons() {
   const vertices: number[] = []
   const indices: number[] = []
-  for (let arc = 0; arc < 22; arc++) {
+  for (let arc = 0; arc < 66; arc++) {
     for (let j = 0; j <= 96; j++) {
       const i = vertices.length / 3
       vertices.push(j / 96, -1, arc, j / 96, 1, arc)
@@ -28,6 +30,9 @@ export function makeSphere(
   common: string,
   shared: Record<string, THREE.IUniform>,
 ) {
+  const lighting = makeLighting()
+  let previousStyle = '',
+    framing = 0
   const scene = new THREE.Scene()
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 12)
   camera.position.z = 4.4
@@ -83,8 +88,11 @@ export function makeSphere(
         float r = length(p);
         vec3 glow = mix(cold,mid,smoothstep(-1.2,1.2,p.x-.3*p.y));
         float d = max(0.,r-1.-sound.x*.13-hit*.13);
-        vec3 col = vec3(.006,.006,.025)+glow*(.14+.1*hit)*exp(-2.5*d);
-        col += glow*.14*exp(-d*10.);
+        float fog = .5+.5*sin(p.x*2.5-time*.21+sin(p.y*3.+time*.1));
+        vec3 col=vec3(.006,.006,.025)+glow*(.095+.045*hit+.055*drive)*exp(-2.55*d);
+        col+=glowIntensity*(glow*.11*exp(-d*9.) + mix(mid,cold,fog)*exp(-d*1.35)*(.055+.065*fog+.05*drive));
+        col+=hot*.036*drive*exp(-abs(p.y)*1.8-r*.5);
+
         vec2 uv = xy*19.;
         vec2 id = floor(uv);
         float seed = hash(id);
@@ -103,9 +111,9 @@ export function makeSphere(
     draw(
       style: string,
       renderer: THREE.WebGLRenderer,
-      angle: number,
-      time: number,
-      stars: number,
+      view: { yaw: number; pitch: number; zoom: number },
+      options: Options,
+      dt: number,
       hidden: boolean,
     ) {
       const canvas = renderer.domElement
@@ -113,32 +121,52 @@ export function makeSphere(
       camera.aspect = canvas.clientWidth / h
       // Reserve room for the player, then recenter and enlarge in immersive mode.
       const controls = h <= 530 ? 120 : canvas.clientWidth <= 760 ? 230 : 210
-      center.value = hidden ? 0 : Math.min(0.31, (controls - 32) / h)
+      const target = hidden ? 0 : Math.min(0.31, (controls - 32) / h)
+      center.value = previousStyle
+        ? THREE.MathUtils.damp(center.value, target, 8, dt)
+        : target
       const available = hidden
         ? 1
-        : Math.min(1 - center.value, 1 + center.value - (2 * controls) / h)
-      size.value = Math.max(
-        0.13,
-        Math.min(hidden ? 0.68 : 0.55, available * 0.7, camera.aspect * 0.68),
+        : Math.min(1 - target, 1 + target - (2 * controls) / h)
+      const frame =
+        options.size *
+        Math.max(
+          0.13,
+          Math.min(hidden ? 0.68 : 0.55, available * 0.7, camera.aspect * 0.68),
+        )
+      framing = previousStyle
+        ? THREE.MathUtils.damp(framing, frame, 8, dt)
+        : frame
+      size.value = framing * view.zoom
+      const distance = 4.4
+      camera.position.setFromSphericalCoords(
+        distance,
+        Math.PI / 2 - view.pitch,
+        view.yaw,
       )
+      camera.lookAt(0, 0, 0)
       camera.zoom =
-        size.value *
-        Math.tan(Math.PI / 8) *
-        Math.sqrt(camera.position.z ** 2 - 1)
+        size.value * Math.tan(Math.PI / 8) * Math.sqrt(distance ** 2 - 1)
       camera.updateProjectionMatrix()
       camera.projectionMatrix.elements[9] = -center.value
-      sphere.rotation.set(
-        0.28 + 0.16 * Math.sin(time * 0.13),
-        angle + time * 0.104,
-        -0.26,
-      )
+      sphere.rotation.set(0.28, 0, -0.26)
       sphere.geometry = style === 'Wireframe' ? wireGeometry : surfaceGeometry
       arcs.visible = style === 'Energy'
       arcs.quaternion.copy(sphere.quaternion)
-      density.value = stars
-      renderer.render(scene, camera)
+      density.value = options.density
+      lighting.draw(
+        renderer,
+        scene,
+        camera,
+        options.glow,
+        options.trails,
+        dt,
+        previousStyle !== style,
+      )
+      previousStyle = style
     },
     dispose() {
+      lighting.dispose()
       surfaceGeometry.dispose()
       wireGeometry.dispose()
       sphere.material.dispose()

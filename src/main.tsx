@@ -30,17 +30,11 @@ import {
 import '@fontsource-variable/manrope'
 import './style.css'
 import { Player } from './audio'
-import { mount, styles, palettes, type Options } from './engine'
+import { mount } from './engine'
+import { defaults, styles, type Options } from './options'
+import { Settings } from './Settings'
 
 const player = new Player()
-const defaults: Options = {
-  style: 0,
-  response: 0.8,
-  dynamic: true,
-  speed: 1,
-  density: 0.75,
-  palette: 0,
-}
 const settings = { ...defaults }
 const clock = (seconds: number) =>
   Math.floor(seconds / 60) +
@@ -93,6 +87,32 @@ function Range({
       onChange={(e) => set(e.target.valueAsNumber)}
       style={{ '--fill': (value / max) * 100 + '%' } as CSSProperties}
     />
+  )
+}
+function Listening() {
+  const [, tick] = useState(0)
+  useEffect(() => {
+    const timer = setInterval(() => tick((n) => n + 1), 300)
+    return () => clearInterval(timer)
+  }, [])
+  const { section, bpm } = player.music
+  const kind =
+    player.kind === 'screen'
+      ? 'Live capture'
+      : player.kind === 'file'
+        ? 'Local file'
+        : 'Demo track'
+  return (
+    <small className="listening">
+      {player.playing ? (
+        <>
+          {bpm > 0 ? bpm + ' BPM' : kind}
+          <span>{section}</span>
+        </>
+      ) : (
+        kind
+      )}
+    </small>
   )
 }
 function Timeline() {
@@ -168,6 +188,7 @@ function App() {
         canvas.current!,
         () => player.energy(),
         player.detail,
+        () => player.music,
         settings,
       )
     } catch {
@@ -184,6 +205,8 @@ function App() {
         message('')
         return
       }
+      if (e.target instanceof HTMLInputElement && e.target.type === 'text')
+        return
       if (e.key.toLowerCase() === 'h') {
         open('')
         hide(!hidden)
@@ -215,9 +238,11 @@ function App() {
         ref={canvas}
         data-immersive={hidden}
         aria-label={
-          styles[settings.style] + ' visualizer. Drag horizontally to rotate.'
+          styles[settings.style] +
+          ' visualizer. Drag to orbit and scroll to zoom.'
         }
         onClick={() => {
+          if (canvas.current?.dataset.dragged === 'true') return
           open('')
           hide(false)
           canvas.current?.focus()
@@ -298,62 +323,13 @@ function App() {
                   </p>
                 </>
               ) : (
-                <>
-                  <div className="row">
-                    Palette
-                    <div className="swatches">
-                      {palettes.map((colors, i) => (
-                        <button
-                          key={i}
-                          aria-label={['Celestial', 'Eden', 'Glory'][i]}
-                          aria-pressed={settings.palette === i}
-                          style={{
-                            background:
-                              'linear-gradient(135deg,' +
-                              colors.join(',') +
-                              ')',
-                          }}
-                          onClick={() => change({ palette: i })}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                  <button
-                    role="switch"
-                    className="effect"
-                    aria-checked={settings.dynamic}
-                    onClick={() => change({ dynamic: !settings.dynamic })}
-                  >
-                    Dynamic colours
-                    <span />
-                  </button>
-                  {(['response', 'speed', 'density'] as const).map((key, i) => (
-                    <label key={key}>
-                      <span className="row">
-                        {
-                          ['Audio sensitivity', 'Motion speed', 'Star density'][
-                            i
-                          ]
-                        }
-                        <span>{Math.round(settings[key] * 100)}%</span>
-                      </span>
-                      <Range
-                        name={key}
-                        value={settings[key]}
-                        max={i === 2 ? 1 : 2}
-                        set={(v) => change({ [key]: v })}
-                      />
-                    </label>
-                  ))}
-                  <button
-                    onClick={() =>
-                      change({ ...defaults, style: settings.style })
-                    }
-                  >
-                    <RotateCcw size={16} />
-                    Reset settings
-                  </button>
-                </>
+                <Settings
+                  settings={settings}
+                  change={change}
+                  recenter={() =>
+                    canvas.current?.dispatchEvent(new Event('recenter'))
+                  }
+                />
               )}
             </aside>
           )}
@@ -394,14 +370,8 @@ function App() {
                   <b />
                 </div>
                 <div>
-                  <strong>{busy ? 'Loadingâ€¦' : player.title}</strong>
-                  <small>
-                    {live
-                      ? 'Live capture'
-                      : player.kind === 'file'
-                        ? 'Local file'
-                        : 'Demo track'}
-                  </small>
+                  <strong>{busy ? 'Loading...' : player.title}</strong>
+                  <Listening />
                 </div>
               </div>
               <div className="transport">
