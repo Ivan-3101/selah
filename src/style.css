@@ -536,3 +536,155 @@ aside p {
 canvas:focus {
   outline: none;
 }
+aside:has(.settings) {
+  width: min(360px, 94vw);
+  max-height: calc(100dvh - 116px);
+  scrollbar-width: thin;
+  scrollbar-color: #625592 transparent;
+}
+.settings {
+  font-size: 13px;
+}
+.tabs,
+.paint,
+.settings form,
+.preset,
+.listening {
+  display: flex;
+  align-items: center;
+}
+.tabs {
+  gap: 3px;
+  background: #080812;
+  padding: 4px;
+  border-radius: 13px;
+  margin: 12px 0;
+}
+.tabs button {
+  flex: 1;
+  border-radius: 10px;
+  font-size: 12px;
+  color: #b6b4c9;
+  padding: 9px 2px;
+}
+.tabs [aria-pressed='true'] {
+  background: #393452;
+  color: #f2eeff;
+}
+.control {
+  display: block;
+  margin-top: 10px;
+}
+.control .row {
+  margin-bottom: 2px;
+}
+.control span span {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.settings .effect,
+.subbutton {
+  width: 100%;
+}
+.settings .effect {
+  margin-top: 6px;
+}
+.paint {
+  gap: 8px;
+}
+.paint input {
+  width: 34px;
+  height: 25px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.paint input::-webkit-color-swatch {
+  border: 1px solid #ffffff40;
+  border-radius: 5px;
+}
+.subbutton,
+.settings form button {
+  padding: 10px;
+  border-radius: 12px;
+}
+.subbutton svg,
+.save svg,
+.preset svg {
+  width: 16px;
+  height: 16px;
+}
+.reset {
+  margin-top: 12px;
+  color: #bdb7d6;
+}
+.settings form {
+  gap: 6px;
+}
+.settings input[type='text'] {
+  background: #0b0b16;
+  border: 1px solid #ffffff40;
+  padding: 10px;
+  border-radius: 10px;
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+}
+.settings .save {
+  color: #15112a;
+  background: var(--accent);
+  gap: 3px;
+}
+.save:disabled {
+  opacity: 0.55;
+}
+.settings p {
+  overflow-wrap: anywhere;
+}
+.preset {
+  gap: 6px;
+  border-top: 1px solid #ffffff1c;
+}
+.preset button {
+  padding: 8px;
+  border-radius: 9px;
+}
+.preset button:first-child {
+  justify-content: start;
+  flex: 1;
+  text-align: left;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.preset small {
+  font-weight: 400;
+  margin-top: 2px;
+}
+.preset i {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  flex: none;
+}
+.listening {
+  gap: 7px;
+  flex-wrap: wrap;
+  font-size: 11px;
+}
+.listening span {
+  color: var(--accent);
+}
+.listening span:before {
+  content: '·';
+  margin-right: 7px;
+}
+@media (max-width: 500px) {
+  .listening {
+    gap: 2px;
+    font-size: 10px;
+  }
+  .listening span:before {
+    margin-right: 2px;
+  }
+}
