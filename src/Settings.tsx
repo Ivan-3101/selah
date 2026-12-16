@@ -253,6 +253,22 @@ export function Settings({ settings: s, change, recenter }: Props) {
       >
         <RotateCcw /> Reset settings
       </button>
+      <div className="license">
+        <div>© 2026 Ivan Dsouza · No warranty</div>
+        <a
+          href={import.meta.env.DEV ? './LICENSE' : './LICENSE.txt'}
+          target="_blank"
+          rel="noreferrer"
+        >
+          GPLv3 only
+        </a>
+        <a href={import.meta.env.SOURCE_ARCHIVE}>Source code (ZIP)</a>
+        {import.meta.env.PROD && (
+          <a href="./THIRD-PARTY-NOTICES.txt" target="_blank" rel="noreferrer">
+            Third-party notices
+          </a>
+        )}
+      </div>
     </div>
   )
 }
