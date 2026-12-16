@@ -20,7 +20,13 @@ A loud bass note can last several seconds. Using its level alone would hold the 
 
 Play the demo and switch to Halo. The same 32 bands that push stars along the spiral in Genesis now control different sections of the ring. In Tides, they raise peaks across the wave. Turn sensitivity to zero to see just the background animation.
 
-## 3. Draw the galaxy
+## 3. Sculpt the sphere
+
+[sphere.ts](../src/sphere.ts) creates a sphere from triangles and views it through a perspective camera. Every frame [sphere.vert](../src/sphere.vert) moves the vertices along their original directions. Bass bends the silhouette in broad lobes, midrange energy folds the surface, and treble adds smaller ripples. Sharp attacks send a ridge across the sphere.
+
+To see why a highlight moves, imagine laying two tiny rulers across a patch of the surface at right angles. The shader samples the height at both ends of each ruler to estimate the local slopes. Together those slopes tell us which way the surface faces. [sphere.frag](../src/sphere.frag) uses that direction to calculate reflections. Turn motion speed down to zero while playing the demo to isolate how the sound changes those reflections.
+
+## 4. Draw the galaxy
 
 [galaxy.ts](../src/galaxy.ts) creates a reusable buffer of 150,000 random triples, drawing 112,500 by default. Each triple is a seed. Each frame the CPU updates a few shared values called uniforms. The graphics processor runs [stars.vert](../src/stars.vert) for each star, using the seed and uniforms to calculate position, size and color.
 
@@ -28,7 +34,7 @@ The spiral comes from changing the angle as the radius grows. Two arms start hal
 
 React handles buttons and labels. The renderer updates independently, so moving the stars does not require React to rebuild the interface every frame.
 
-## 4. Try a small change
+## 5. Try a small change
 
 In stars.vert, find the expression containing 3.55 and change that number to 5. The stars wind more tightly while the dust stays put. Make the same change in space.frag to bring them back together. Restore both values when done.
 

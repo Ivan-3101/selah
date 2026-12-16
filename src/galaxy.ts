@@ -1,9 +1,10 @@
 import * as THREE from 'three'
+import { makeSphere } from './sphere'
 import { Response, type Energy } from './spectrum'
 import space from './space.frag?raw'
 import stars from './stars.vert?raw'
 
-export const scenes = ['Genesis', 'Halo', 'Tides']
+export const scenes = ['Sphere', 'Genesis', 'Halo', 'Tides']
 export const palettes = [
   ['#637cff', '#bb79ff', '#ffc6af'],
   ['#297774', '#47e4dc', '#f2ffbc'],
@@ -76,6 +77,7 @@ export function mount(
     mid: { value: new THREE.Color() },
     hot: { value: new THREE.Color() },
   }
+  const sphere = makeSphere(common, u)
   const sky = new THREE.Mesh(
     new THREE.PlaneGeometry(2, 2),
     new THREE.ShaderMaterial({
@@ -166,7 +168,17 @@ export function mount(
       dt * options.speed * (1 + gain * (mids * 1.65 + highs) + hit * 4)
     u.tilt.value = 0.34 + angle + 0.035 * Math.sin(u.time.value * 0.11)
     u.scale.value = u.zoom.value * (1 + 0.135 * bass * gain + 0.16 * hit)
-    u.mode.value = options.scene
+    if (options.scene === 0) {
+      sphere.draw(
+        renderer,
+        angle,
+        u.time.value,
+        options.density,
+        canvas.dataset.immersive === 'true',
+      )
+      return
+    }
+    u.mode.value = options.scene - 1
     geometry.setDrawRange(0, Math.round(options.density * 150000))
     renderer.render(scene, camera)
   }
@@ -175,6 +187,7 @@ export function mount(
     window.removeEventListener('resize', resize)
     canvas.onpointerdown = canvas.onpointermove = null
     renderer.setAnimationLoop(null)
+    sphere.dispose()
     for (const mesh of [sky, field]) {
       mesh.geometry.dispose()
       mesh.material.dispose()

@@ -212,7 +212,10 @@ function App() {
       <canvas
         tabIndex={-1}
         ref={canvas}
-        aria-label="Particle visualizer. Drag horizontally to rotate."
+        data-immersive={hidden}
+        aria-label={
+          scenes[settings.scene] + ' visualizer. Drag horizontally to rotate.'
+        }
         onClick={() => {
           open('')
           hide(false)
@@ -222,7 +225,7 @@ function App() {
       {!graphics && (
         <p className="fallback">
           WebGL 2 is unavailable. Enable graphics acceleration and reload to see
-          the galaxy.
+          the visualizer.
         </p>
       )}
       {!hidden && (

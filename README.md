@@ -2,9 +2,9 @@
 
 [Open the visualizer](https://ivan-3101.github.io/selah/) · [How it works](docs/first-light.md)
 
-SELAH draws a changing star field from the sound you give it. Play the original 96-second synth loop, open a song from your computer, or share audio from a browser tab or screen.
+SELAH turns your music into a moving 3D sphere. Play the original 96-second synth loop, open a song from your computer, or share audio from a browser tab or screen.
 
-![Genesis, a spiral of violet and blue stars surrounding a warm core](docs/genesis.png)
+![Sphere, a reflective surface with luminous contours bending to the music](docs/sphere.png)
 
 ## Listen
 
@@ -16,7 +16,9 @@ Screen sharing requests a video track because browsers require it. SELAH only an
 
 ## Explore
 
-Switch between **Genesis**, **Halo** and **Tides** using the arrows. Drag the canvas horizontally to rotate the view. The sliders button changes sensitivity, motion speed, particle count and colors.
+**Sphere** opens first. Bass pushes out the silhouette, midrange sounds fold the surface and treble adds small ripples. Press H to center the sphere and hide the player. Drag horizontally to rotate it. The sliders button changes sensitivity, motion speed, star density and colors.
+
+Use the arrows to explore **Genesis**, **Halo** and **Tides**.
 
 | Shortcut | Action |
 | --- | --- |
@@ -38,6 +40,8 @@ npm run dev
 ```
 
 Open the local address Vite prints. Run `npm test` for the spectrum tests and `npm run build` for type checking and a production bundle. With the dev server running on port 5173 and Google Chrome installed, run `node tests/browser.mjs` for a browser smoke test. Screen capture is simulated in that test.
+
+Run `node tests/sphere.mjs` against the same server to check audio reactivity. It freezes rotation, feeds three tones into the shared audio input, and compares rendered frames with silence.
 
 ## Roadmap
 
