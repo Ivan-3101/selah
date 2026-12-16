@@ -10,10 +10,10 @@ export class Player {
   title = 'Celestial Drift'
   playing = false
   volume = 0.65
-  music=new Music()
-  private timer?:number
-  private lastSample=0
-  private current:typeof silence=silence
+  music = new Music()
+  private timer?: number
+  private lastSample = 0
+  private current: typeof silence = silence
   private context?: AudioContext
   private analyser?: AnalyserNode
   private gain?: GainNode
@@ -53,8 +53,8 @@ export class Player {
 
   private clear() {
     window.clearInterval(this.timer)
-    this.music=new Music()
-    this.current=silence
+    this.music = new Music()
+    this.current = silence
     this.detail.fill(0)
     this.source?.stop()
     this.source?.disconnect()
@@ -169,19 +169,27 @@ export class Player {
   }
 
   // Use the audio clock so BPM and section timing are independent of render FPS.
-  private startAnalysis(){
-    this.playing=true
-    const ctx=this.context!, analyser=this.analyser!
-    this.lastSample=ctx.currentTime
-    this.timer=window.setInterval(()=>{
-      const dt=ctx.currentTime-this.lastSample
-      if(dt<=0)return
-      this.lastSample=ctx.currentTime
-      if(dt>.5)this.music=new Music()
+  private startAnalysis() {
+    this.playing = true
+    const ctx = this.context!,
+      analyser = this.analyser!
+    this.lastSample = ctx.currentTime
+    this.timer = window.setInterval(() => {
+      const dt = ctx.currentTime - this.lastSample
+      if (dt <= 0) return
+      this.lastSample = ctx.currentTime
+      if (dt > 0.5) this.music = new Music()
       analyser.getFloatFrequencyData(this.bins)
-      this.current=measure(this.bins,ctx.sampleRate,analyser.fftSize,this.detail)
-      this.music.update(this.current,Math.min(dt,.25))
-    },16)
+      this.current = measure(
+        this.bins,
+        ctx.sampleRate,
+        analyser.fftSize,
+        this.detail,
+      )
+      this.music.update(this.current, Math.min(dt, 0.25))
+    }, 16)
   }
-  energy(){return this.current}
+  energy() {
+    return this.current
+  }
 }
