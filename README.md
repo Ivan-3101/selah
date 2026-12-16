@@ -1,6 +1,6 @@
 # SELAH · See the music
 
-[Public version on main](https://ivan-3101.github.io/selah/) · [How it works](docs/first-light.md)
+[Public version on main](https://ivan-3101.github.io/selah/) · [How it works](docs/first-light.md) · [GPLv3](LICENSE)
 
 SELAH turns your music into a moving 3D sphere. Play the original 96-second synth loop, open a song from your computer, or share audio from a browser tab or screen.
 
@@ -67,3 +67,11 @@ Run `node tests/controls.mjs` to check the demo tempo, custom colours, preset pe
 ## Roadmap
 
 This is the web edition. Future experiments include measuring frame times at 1440p and trying native Windows loopback capture in a Tauri prototype. Neither native capture nor a desktop installer is included in this release.
+
+## License
+
+Copyright © 2026 Ivan Dsouza
+
+SELAH is free software under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`). You may use, modify and redistribute SELAH under those terms, including commercially. SELAH comes without warranty.
+
+Open **Visual settings** on the published site to download the corresponding source code and read the license. Third-party libraries, icons and fonts retain their own licenses. Each production build includes their notices in `THIRD-PARTY-NOTICES.txt`.
