@@ -1,10 +1,25 @@
 # SELAH · See the music
 
-[Open the visualizer](https://ivan-3101.github.io/selah/) · [How it works](docs/first-light.md)
+[Public version on main](https://ivan-3101.github.io/selah/) · [How it works](docs/first-light.md)
 
 SELAH turns your music into a moving 3D sphere. Play the original 96-second synth loop, open a song from your computer, or share audio from a browser tab or screen.
 
 ![Energy, a glowing sphere with arcs of light tracing its surface](docs/sphere.png)
+
+## Energy 2.0 preview
+
+Run this branch locally using the steps below. The public site tracks `main`.
+
+Start the demo and open **Visual settings**. Try Deformation at 35% and Lightning intensity at 140% to see the arcs move over a calmer surface. The tempo estimate appears next to the track after several regular beats.
+
+| Tab | What you can change |
+| --- | --- |
+| Sphere | Sensitivity, deformation, smoothness, size, motion speed and adaptive response |
+| Lighting | Custom three-colour palette, colour speed, lightning in Energy, glow, trails and star density |
+| Camera | Auto orbit, music-driven zoom and recentering |
+| Presets | Save, apply, update or delete a named combination of style, palette and controls |
+
+Presets use browser storage on the current origin. A different port, browser profile or domain has a separate list. You can apply the saved camera controls and choose a fresh viewing angle by dragging.
 
 ## Listen
 
@@ -16,11 +31,11 @@ Screen sharing requests a video track because browsers require it. SELAH only an
 
 ## Explore
 
-**Energy** opens first at 80% sensitivity. Bass pushes out the silhouette, midrange sounds fold the surface and treble adds small ripples. Press H to center the sphere and hide the player. Drag horizontally to rotate it. The sliders button changes sensitivity, motion speed, star density and colors.
+**Energy** opens first at 80% sensitivity. Bass pushes out the silhouette, midrange sounds fold the surface and treble adds small ripples. Press H to center the sphere and hide the player. Drag in either direction to orbit, scroll over the canvas to zoom and double-click to recenter.
 
 Use the arrows or dots to switch between **Energy**, **Original**, **Liquid Metal** and **Wireframe**.
 
-**Dynamic colours** starts on and shifts the palette with the energy and frequency balance of the music. Turn it off in Visual settings for a fixed palette. Reset settings turns it back on. Set sensitivity to 100% to restore the original response.
+**Dynamic colours** starts on and shifts the palette with the energy and frequency balance of the music. Turn it off in Visual settings for a fixed palette. Reset settings turns it back on.
 
 | Shortcut | Action |
 | --- | --- |
@@ -41,9 +56,11 @@ npm ci
 npm run dev
 ```
 
-Open the local address Vite prints. Run `npm test` for the spectrum tests and `npm run build` for type checking and a production bundle. With the dev server running on port 5173 and Google Chrome installed, run `node tests/browser.mjs` for a browser smoke test. Screen capture is simulated in that test.
+Open the local address Vite prints. Run `npm test` for the spectrum and musical analysis tests and `npm run build` for type checking and a production bundle. With the dev server running on port 5173 and Google Chrome installed, run `node tests/browser.mjs` for a browser smoke test. Screen capture is simulated in that test.
 
 Run `node tests/sphere.mjs` against the same server to check audio reactivity. It freezes rotation, feeds three tones into the shared audio input, and compares rendered frames with silence.
+
+Run `node tests/controls.mjs` to check the demo tempo, custom colours, preset persistence, orbit controls and small-screen layout.
 
 ## Roadmap
 

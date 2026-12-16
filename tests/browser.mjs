@@ -31,7 +31,9 @@ try {
     await p.screenshot({ path: 'test-results/' + style + '.png' })
   }
   await click('Visual settings')
-  assert.equal(await p.getByRole('switch').count(), 1)
+  await p.screenshot({ path: 'test-results/controls.png' })
+  await click('Lighting')
+  await p.screenshot({ path: 'test-results/lights.png' })
   const toggle = p.getByRole('switch', { name: 'Dynamic colours' })
   assert.equal(await toggle.getAttribute('aria-checked'), 'true')
   await toggle.click()
