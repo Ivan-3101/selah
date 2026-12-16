@@ -1,3 +1,4 @@
+import { Music } from './music'
 import { compose } from './demo'
 import { bands, measure } from './spectrum'
 
@@ -9,6 +10,10 @@ export class Player {
   title = 'Celestial Drift'
   playing = false
   volume = 0.65
+  music=new Music()
+  private timer?:number
+  private lastSample=0
+  private current:typeof silence=silence
   private context?: AudioContext
   private analyser?: AnalyserNode
   private gain?: GainNode
@@ -47,6 +52,10 @@ export class Player {
   }
 
   private clear() {
+    window.clearInterval(this.timer)
+    this.music=new Music()
+    this.current=silence
+    this.detail.fill(0)
     this.source?.stop()
     this.source?.disconnect()
     this.source = undefined
@@ -67,7 +76,7 @@ export class Player {
     node.connect(this.gain!)
     this.started = ctx.currentTime
     node.start(0, this.offset)
-    this.playing = true
+    this.startAnalysis()
     this.changed()
   }
 
@@ -108,7 +117,7 @@ export class Player {
       input.connect(this.analyser!)
       this.kind = 'screen'
       this.title = 'Shared audio'
-      this.playing = true
+      this.startAnalysis()
       stream.getTracks().forEach(
         (track) =>
           (track.onended = () => {
@@ -159,17 +168,20 @@ export class Player {
     this.changed()
   }
 
-  energy() {
-    if (!this.playing || !this.analyser) {
-      this.detail.fill(0)
-      return silence
-    }
-    this.analyser.getFloatFrequencyData(this.bins)
-    return measure(
-      this.bins,
-      this.context!.sampleRate,
-      this.analyser.fftSize,
-      this.detail,
-    )
+  // Use the audio clock so BPM and section timing are independent of render FPS.
+  private startAnalysis(){
+    this.playing=true
+    const ctx=this.context!, analyser=this.analyser!
+    this.lastSample=ctx.currentTime
+    this.timer=window.setInterval(()=>{
+      const dt=ctx.currentTime-this.lastSample
+      if(dt<=0)return
+      this.lastSample=ctx.currentTime
+      if(dt>.5)this.music=new Music()
+      analyser.getFloatFrequencyData(this.bins)
+      this.current=measure(this.bins,ctx.sampleRate,analyser.fftSize,this.detail)
+      this.music.update(this.current,Math.min(dt,.25))
+    },16)
   }
+  energy(){return this.current}
 }
