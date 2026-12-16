@@ -20,7 +20,7 @@ Screen sharing requests a video track because browsers require it. SELAH only an
 
 Use the arrows or dots to switch between **Energy**, **Original**, **Liquid Metal** and **Wireframe**.
 
-Enable **Dynamic colours** in Visual settings to shift the palette with the energy and frequency balance of the music. Set sensitivity to 100% to restore the original response.
+**Dynamic colours** starts on and shifts the palette with the energy and frequency balance of the music. Turn it off in Visual settings for a fixed palette. Reset settings turns it back on. Set sensitivity to 100% to restore the original response.
 
 | Shortcut | Action |
 | --- | --- |

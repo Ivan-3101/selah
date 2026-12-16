@@ -36,7 +36,7 @@ const player = new Player()
 const defaults: Options = {
   style: 0,
   response: 0.8,
-  dynamic: false,
+  dynamic: true,
   speed: 1,
   density: 0.75,
   palette: 0,
