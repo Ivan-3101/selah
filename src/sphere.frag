@@ -38,11 +38,6 @@ float veins(vec3 p, float t){
 
 void main(){
   vec3 p = normalize(direction);
-  if (burst > .001) {
-    vec3 cell = floor(p*43.);
-    float seed = fract(sin(dot(cell,vec3(78.2,64.1,12.3)))*43758.5);
-    if (seed < burst*1.28) discard;
-  }
   vec3 n = normalize(surfaceNormal);
   vec3 eye = normalize(-viewPosition);
   vec3 reflection = reflect(-eye,n);
@@ -55,11 +50,11 @@ void main(){
   vec3 ice = mix(cold, vec3(.16,.96,1.), .72);
   vec3 rose = mix(mid, hot, .38);
   vec3 iridescent = mix(ice,rose,tintMix);
-  if(mode == 1.) {
+  if(mode == METAL) {
     gl_FragColor = vec4(studio(reflection,rim),1.);
     return;
   }
-  if(mode == 3.) {
+  if(mode == WIREFRAME) {
     // Non-indexed icosphere vertices give one barycentric coordinate per corner.
     vec3 edge = barycentric / max(fwidth(barycentric),vec3(.00001));
     float d = min(edge.x,min(edge.y,edge.z));
@@ -71,7 +66,7 @@ void main(){
     gl_FragColor = vec4(1.-exp(-glow*1.45),1.);
     return;
   }
-  if(mode == 4.) {
+  if(mode == ENERGY) {
     float bolt = min(veins(p,time*.55),veins(p.zxy*1.48,-time*.32+2.)*1.7);
     float pool = .5+.5*sin(4.*p.x+5.*p.y+time*.58);
     vec3 plasma = mix(cold,mid,pool);

@@ -17,7 +17,7 @@ float radiusAt(vec3 p) {
   float low = min(sound.x, 1.35);
   float middle = min(sound.y, 1.35);
   float top = min(sound.z, 1.35);
-  if (mode == 1.) {
+  if (mode == METAL) {
     // Larger, rounder waves keep reflections readable on the polished metal.
     return 1. + .06*low + .04*impact + (.065+.103*low+.07*impact)*folds
       + (.02+.043*middle)*lobes + .008*top*ripples + .042*ridge(p);

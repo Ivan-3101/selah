@@ -30,28 +30,6 @@ for (const rate of [44100, 48000]) {
 }
 
 const quiet = { bass: 0, mids: 0, highs: 0 }
-test('particle scatter responds to low attacks, reserving explosions for strong bass', () => {
-  const r = new Response()
-  const detail = new Float32Array(bands)
-  const tick = (bass, mids = 0, highs = 0) =>
-    r.update({ bass, mids, highs }, detail, 0.01)
-  tick(0, 0.1, 0.1)
-  for (let i = 0; i < 10; i++) tick(0)
-  assert.equal(r.explosion, 0)
-  assert.equal(r.scatter, 0)
-  tick(0.006)
-  for (let i = 0; i < 9; i++) tick(0)
-  // The quieter kick reaches half the reference level, giving 70% scatter.
-  assert.ok(Math.abs(r.scatter - 0.7) < 0.01)
-  assert.equal(r.explosion, 0)
-  for (let i = 0; i < 50; i++) tick(0)
-  tick(0.08)
-  for (let i = 0; i < 19; i++) tick(0.08)
-  assert.ok(r.explosion > 0.99)
-  for (let i = 0; i < 150; i++) tick(0.08)
-  assert.equal(r.explosion, 0)
-  assert.equal(r.scatter, 0)
-})
 for (const fps of [30, 60, 144]) {
   test('two hits with a sustained tone and a gap at ' + fps + ' fps', () => {
     const r = new Response()

@@ -2,13 +2,7 @@ import * as THREE from 'three'
 import { makeSphere } from './sphere'
 import { Response, type Energy } from './spectrum'
 
-export const styles = [
-  'Original',
-  'Liquid Metal',
-  'Particles',
-  'Wireframe',
-  'Energy',
-] as const
+export const styles = ['Energy', 'Original', 'Liquid Metal', 'Wireframe'] as const
 export const palettes = [
   ['#637cff', '#bb79ff', '#ffc6af'],
   ['#297774', '#47e4dc', '#f2ffbc'],
@@ -17,7 +11,6 @@ export const palettes = [
 export type Options = {
   style: number
   dynamic: boolean
-  explosions: boolean
   palette: number
   response: number
   speed: number
@@ -25,7 +18,10 @@ export type Options = {
 }
 
 const common = `
-uniform float time, aspect, mode, pixel, burst, scatter;
+uniform float time, aspect, mode;
+const float ENERGY = ${styles.indexOf('Energy')}.0;
+const float METAL = ${styles.indexOf('Liquid Metal')}.0;
+const float WIREFRAME = ${styles.indexOf('Wireframe')}.0;
 uniform vec3 sound, cold, mid, hot;
 uniform float hit, waveRadius, wavePower, sensitivity;
 uniform float spectrum[32];
@@ -56,10 +52,7 @@ export function mount(
     sensitivity: { value: 1 },
     time: { value: 0 },
     aspect: { value: 1 },
-    burst: { value: 0 },
-    scatter: { value: 0 },
     mode: { value: 0 },
-    pixel: { value: 1 },
     sound: { value: new THREE.Vector3() },
     cold: { value: new THREE.Color() },
     mid: { value: new THREE.Color() },
@@ -76,7 +69,6 @@ export function mount(
     const ratio = Math.min(devicePixelRatio, 1.6, Math.sqrt(2900000 / (w * h)))
     renderer.setPixelRatio(ratio)
     renderer.setSize(w, h, false)
-    u.pixel.value = ratio
     u.aspect.value = w / h
   }
   resize()
@@ -128,11 +120,8 @@ export function mount(
         entry.value.offsetHSL((phase + hue) % 1, 0, 0)
     })
     u.mode.value = options.style
-    u.burst.value = options.explosions
-      ? response.explosion * Math.min(1, gain * 1.5)
-      : 0
-    u.scatter.value = Math.min(1.4, response.scatter * gain)
     sphere.draw(
+      styles[options.style],
       renderer,
       angle,
       u.time.value,

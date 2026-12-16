@@ -14,7 +14,7 @@ try {
   })
   await p.goto(process.env.SELAH_URL || 'http://127.0.0.1:5173/')
   await p.waitForSelector('canvas')
-  assert.equal(await p.locator('h1').innerText(), 'Original')
+  assert.equal(await p.locator('h1').innerText(), 'Energy')
   await p.waitForTimeout(1200)
   console.log(await p.locator('body').innerText(), errors)
   await p.screenshot({ path: 'test-results/desktop.png' })
@@ -25,23 +25,16 @@ try {
   await click('Pause')
   await click('Forward 10 seconds')
   assert.match(await p.locator('.timeline').innerText(), /0:1/)
-  for (const style of [
-    'Liquid Metal',
-    'Particles',
-    'Wireframe',
-    'Energy',
-    'Original',
-  ]) {
+  for (const style of ['Original', 'Liquid Metal', 'Wireframe', 'Energy']) {
     await click('Next style')
     assert.equal(await p.locator('h1').innerText(), style)
     await p.screenshot({ path: 'test-results/' + style + '.png' })
   }
   await click('Visual settings')
-  for (const name of ['Dynamic colours', 'Bass explosions']) {
-    const toggle = p.getByRole('switch', { name })
-    await toggle.click()
-    assert.equal(await toggle.getAttribute('aria-checked'), 'true')
-  }
+  assert.equal(await p.getByRole('switch').count(), 1)
+  const toggle = p.getByRole('switch', { name: 'Dynamic colours' })
+  await toggle.click()
+  assert.equal(await toggle.getAttribute('aria-checked'), 'true')
   await click('Eden')
   await click('Reset settings')
   await click('Close')

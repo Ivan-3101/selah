@@ -37,7 +37,6 @@ const defaults: Options = {
   style: 0,
   response: 0.8,
   dynamic: false,
-  explosions: false,
   speed: 1,
   density: 0.75,
   palette: 0,
@@ -319,20 +318,15 @@ function App() {
                       ))}
                     </div>
                   </div>
-                  {(['dynamic', 'explosions'] as const).map((key) => (
-                    <button
-                      key={key}
-                      role="switch"
-                      className="effect"
-                      aria-checked={settings[key]}
-                      onClick={() => change({ [key]: !settings[key] })}
-                    >
-                      {key === 'dynamic'
-                        ? 'Dynamic colours'
-                        : 'Bass explosions'}
-                      <span />
-                    </button>
-                  ))}
+                  <button
+                    role="switch"
+                    className="effect"
+                    aria-checked={settings.dynamic}
+                    onClick={() => change({ dynamic: !settings.dynamic })}
+                  >
+                    Dynamic colours
+                    <span />
+                  </button>
                   {(['response', 'speed', 'density'] as const).map((key, i) => (
                     <label key={key}>
                       <span className="row">

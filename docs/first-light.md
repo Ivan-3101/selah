@@ -1,6 +1,6 @@
 # First light Ã‚Â· From a sound to a star
 
-Start with the demo playing in Original. Open visual settings, turn motion speed to zero and leave sensitivity up. The slow rotation stops, but changes in the sound still animate the sphere. Now turn sensitivity to zero. That separates the two inputs to the animation, elapsed time and music.
+Start with the demo playing in Energy. Open visual settings, turn motion speed to zero and leave sensitivity up. The slow rotation stops, but changes in the sound still animate the sphere. Now turn sensitivity to zero. That separates the two inputs to the animation, elapsed time and music.
 
 ## 1. Find the audio clock
 
@@ -18,23 +18,20 @@ The analyser computes a fast Fourier transform (FFT) over 2,048 samples. At 48,0
 
 A loud bass note can last several seconds. Using its level alone would keep the sphere expanded. Instead, each band tracks a recent peak and a moving average. A sudden rise above that average triggers an impact. It decays over a fraction of a second while a wave travels out from the center. A short cooldown stops the same attack from triggering twice. This detects changes in energy rather than estimating tempo, so a sharp guitar chord can trigger a wave too.
 
-Particle scatter has a separate detector for bass attacks. A quiet kick can scatter a few stars, while a strong one can break up the entire sphere if Bass explosions is enabled. A complete burst takes about a second. Holding the bass steady lets the particles return home.
-
 ## 3. Sculpt the sphere
 
-[sphere.ts](../src/sphere.ts) creates a sphere from triangles and views it through a perspective camera. Every frame [sphere.vert](../src/sphere.vert) and [deform.glsl](../src/deform.glsl) moves the vertices along their original directions. Bass bends the silhouette in broad lobes, midrange energy folds the surface, and treble adds smaller ripples. Sharp attacks send a ridge across the sphere.
+[sphere.ts](../src/sphere.ts) creates a sphere from triangles and views it through a perspective camera. Every frame [sphere.vert](../src/sphere.vert) and [deform.glsl](../src/deform.glsl) move the vertices along their original directions. Bass bends the silhouette in broad lobes, midrange energy folds the surface, and treble adds smaller ripples. Sharp attacks send a ridge across the sphere.
 
 To see why a highlight moves, imagine laying two tiny rulers across a patch of the surface at right angles. The shader samples the height at both ends of each ruler to estimate the local slopes. Together those slopes tell us which way the surface faces. [sphere.frag](../src/sphere.frag) uses that direction to calculate reflections. Turn motion speed down to zero while playing the demo to isolate how the sound changes those reflections.
 
 ## 4. Compare the styles
 
-The renderer in [engine.ts](../src/engine.ts) shares the same frequency measurements and colours across all five styles. Switching styles keeps audio playback and camera rotation continuous.
+The renderer in [engine.ts](../src/engine.ts) shares the same frequency measurements and colours across all four styles. Switching styles keeps audio playback and camera rotation continuous.
 
+- **Energy** combines a lightning pattern on the surface with 22 curved ribbons in 3D. The ribbons lift away from the sphere near their midpoints.
 - **Original** places flowing luminous contours on the moving surface.
 - **Liquid Metal** uses broader waves and reflects a simulated studio. The apparent bends in the lights follow the surface slopes.
-- **Particles** assigns a direction and a random seed to each point. [particles.vert](../src/particles.vert) calculates an outward displacement and a sideways drift. As the pulse decays, the displacement drops to zero and each point returns to the moving surface.
 - **Wireframe** uses a sphere built from subdivided triangles. Inside each triangle the shader measures distance to its edges to draw glowing lines.
-- **Energy** combines a lightning pattern on the surface with 22 curved ribbons in 3D. The ribbons lift away from the sphere near their midpoints.
 
 With **Dynamic colours** on, the balance between bass and treble shifts the hue around a slower colour change driven by musical energy. Switching it off restores the selected palette.
 

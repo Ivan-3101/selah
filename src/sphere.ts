@@ -3,32 +3,8 @@ import vertex from './sphere.vert?raw'
 import fragment from './sphere.frag?raw'
 
 import deform from './deform.glsl?raw'
-import pointsVertex from './particles.vert?raw'
-import pointsFragment from './particles.frag?raw'
 import arcsVertex from './arcs.vert?raw'
 import arcsFragment from './arcs.frag?raw'
-
-function pointCloud() {
-  const geometry = new THREE.BufferGeometry()
-  const count = 42000
-  const positions = new Float32Array(count * 3)
-  const seeds = new Float32Array(count * 3)
-  let seed = 39
-  function random() {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
-    return seed / 4294967296
-  }
-  for (let i = 0; i < count; i++) {
-    const y = random() * 2 - 1
-    const theta = random() * Math.PI * 2
-    const r = Math.sqrt(1 - y * y)
-    positions.set([r * Math.cos(theta), y, r * Math.sin(theta)], 3 * i)
-    seeds.set([random(), random(), random()], 3 * i)
-  }
-  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
-  geometry.setAttribute('seed', new THREE.BufferAttribute(seeds, 3))
-  return geometry
-}
 
 function ribbons() {
   const vertices: number[] = []
@@ -73,24 +49,13 @@ export function makeSphere(
       fragmentShader: common + fragment.trim(),
     }),
   )
-  const additive = {
-    uniforms: shared,
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-  }
-  const particles = new THREE.Points(
-    pointCloud(),
-    new THREE.ShaderMaterial({
-      ...additive,
-      vertexShader: vertexCommon + pointsVertex,
-      fragmentShader: pointsFragment,
-    }),
-  )
   const arcs = new THREE.Mesh(
     ribbons(),
     new THREE.ShaderMaterial({
-      ...additive,
+      uniforms: shared,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
       forceSinglePass: true,
       vertexShader: vertexCommon + arcsVertex,
@@ -133,9 +98,10 @@ export function makeSphere(
   )
   background.frustumCulled = false
   background.renderOrder = -1
-  scene.add(background, sphere, particles, arcs)
+  scene.add(background, sphere, arcs)
   return {
     draw(
+      style: string,
       renderer: THREE.WebGLRenderer,
       angle: number,
       time: number,
@@ -166,18 +132,8 @@ export function makeSphere(
         angle + time * 0.104,
         -0.26,
       )
-      const style = shared.mode.value
-      // Keep the shell translucent on small screens by limiting particle overlap.
-      const diameter = size.value * h
-      particles.geometry.setDrawRange(
-        0,
-        Math.min(42000, Math.max(9000, Math.round(0.27 * diameter * diameter))),
-      )
-      sphere.geometry = style === 3 ? wireGeometry : surfaceGeometry
-      sphere.visible = style !== 2 && shared.burst.value < 0.8
-      particles.visible = style === 2 || shared.burst.value > 0.001
-      arcs.visible = style === 4 && shared.burst.value < 0.8
-      particles.quaternion.copy(sphere.quaternion)
+      sphere.geometry = style === 'Wireframe' ? wireGeometry : surfaceGeometry
+      arcs.visible = style === 'Energy'
       arcs.quaternion.copy(sphere.quaternion)
       density.value = stars
       renderer.render(scene, camera)
@@ -186,7 +142,7 @@ export function makeSphere(
       surfaceGeometry.dispose()
       wireGeometry.dispose()
       sphere.material.dispose()
-      for (const obj of [particles, arcs, background]) {
+      for (const obj of [arcs, background]) {
         obj.geometry.dispose()
         obj.material.dispose()
       }

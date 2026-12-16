@@ -4,7 +4,7 @@
 
 SELAH turns your music into a moving 3D sphere. Play the original 96-second synth loop, open a song from your computer, or share audio from a browser tab or screen.
 
-![Sphere, a reflective surface with luminous contours bending to the music](docs/sphere.png)
+![Energy, a glowing sphere with arcs of light tracing its surface](docs/sphere.png)
 
 ## Listen
 
@@ -16,16 +16,11 @@ Screen sharing requests a video track because browsers require it. SELAH only an
 
 ## Explore
 
-**Original** opens first at 80% sensitivity. Bass pushes out the silhouette, midrange sounds fold the surface and treble adds small ripples. Press H to center the sphere and hide the player. Drag horizontally to rotate it. The sliders button changes sensitivity, motion speed, star density and colors.
+**Energy** opens first at 80% sensitivity. Bass pushes out the silhouette, midrange sounds fold the surface and treble adds small ripples. Press H to center the sphere and hide the player. Drag horizontally to rotate it. The sliders button changes sensitivity, motion speed, star density and colors.
 
-Use the arrows or dots to switch between **Original**, **Liquid Metal**, **Particles**, **Wireframe** and **Energy**. In Particles, low hits scatter the shell and the points settle back into place.
+Use the arrows or dots to switch between **Energy**, **Original**, **Liquid Metal** and **Wireframe**.
 
-Open **Visual settings** for two optional effects that work with every style.
-
-- **Dynamic colours** shifts the palette with the energy and frequency balance of the music.
-- **Bass explosions** breaks the sphere into particles on strong low hits and pulls it back together.
-
-Both start off. Set sensitivity to 100% to restore the original response.
+Enable **Dynamic colours** in Visual settings to shift the palette with the energy and frequency balance of the music. Set sensitivity to 100% to restore the original response.
 
 | Shortcut | Action |
 | --- | --- |
