@@ -1,4 +1,4 @@
-﻿# SELAH · See the music
+# SELAH · See the music
 
 [Open the visualizer](https://ivan-3101.github.io/selah/) · [How it works](docs/first-light.md)
 
@@ -16,19 +16,26 @@ Screen sharing requests a video track because browsers require it. SELAH only an
 
 ## Explore
 
-**Sphere** opens first. Bass pushes out the silhouette, midrange sounds fold the surface and treble adds small ripples. Press H to center the sphere and hide the player. Drag horizontally to rotate it. The sliders button changes sensitivity, motion speed, star density and colors.
+**Original** opens first at 80% sensitivity. Bass pushes out the silhouette, midrange sounds fold the surface and treble adds small ripples. Press H to center the sphere and hide the player. Drag horizontally to rotate it. The sliders button changes sensitivity, motion speed, star density and colors.
 
-Use the arrows to explore **Genesis**, **Halo** and **Tides**.
+Use the arrows or dots to switch between **Original**, **Liquid Metal**, **Particles**, **Wireframe** and **Energy**. In Particles, low hits scatter the shell and the points settle back into place.
+
+Open **Visual settings** for two optional effects that work with every style.
+
+- **Dynamic colours** shifts the palette with the energy and frequency balance of the music.
+- **Bass explosions** breaks the sphere into particles on strong low hits and pulls it back together.
+
+Both start off. Set sensitivity to 100% to restore the original response.
 
 | Shortcut | Action |
 | --- | --- |
-| Left / Right | Change scene |
+| Left / Right | Change sphere style |
 | Space | Play or pause when the canvas has focus |
 | F | Toggle fullscreen |
 | H | Hide or show controls |
 | Escape | Restore controls and dismiss panels |
 
-Click the scene to restore hidden controls. Set motion speed and audio sensitivity to zero for a still image.
+Click the sphere to restore hidden controls. Set motion speed and audio sensitivity to zero for a still image.
 
 ## Run locally
 

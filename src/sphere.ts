@@ -2,7 +2,52 @@ import * as THREE from 'three'
 import vertex from './sphere.vert?raw'
 import fragment from './sphere.frag?raw'
 
-// Keep the sphere's perspective projection independent of the particle scenes.
+import deform from './deform.glsl?raw'
+import pointsVertex from './particles.vert?raw'
+import pointsFragment from './particles.frag?raw'
+import arcsVertex from './arcs.vert?raw'
+import arcsFragment from './arcs.frag?raw'
+
+function pointCloud() {
+  const geometry = new THREE.BufferGeometry()
+  const count = 42000
+  const positions = new Float32Array(count * 3)
+  const seeds = new Float32Array(count * 3)
+  let seed = 39
+  function random() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return seed / 4294967296
+  }
+  for (let i = 0; i < count; i++) {
+    const y = random() * 2 - 1
+    const theta = random() * Math.PI * 2
+    const r = Math.sqrt(1 - y * y)
+    positions.set([r * Math.cos(theta), y, r * Math.sin(theta)], 3 * i)
+    seeds.set([random(), random(), random()], 3 * i)
+  }
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+  geometry.setAttribute('seed', new THREE.BufferAttribute(seeds, 3))
+  return geometry
+}
+
+function ribbons() {
+  const vertices: number[] = []
+  const indices: number[] = []
+  for (let arc = 0; arc < 22; arc++) {
+    for (let j = 0; j <= 96; j++) {
+      const i = vertices.length / 3
+      vertices.push(j / 96, -1, arc, j / 96, 1, arc)
+      if (j > 0) indices.push(i - 2, i - 1, i, i - 1, i + 1, i)
+    }
+  }
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute(vertices, 3),
+  )
+  geometry.setIndex(indices)
+  return geometry
+}
 export function makeSphere(
   common: string,
   shared: Record<string, THREE.IUniform>,
@@ -13,14 +58,46 @@ export function makeSphere(
   const center = { value: 0.18 }
   const size = { value: 0.52 }
   const density = { value: 0.75 }
+  const surfaceGeometry: THREE.BufferGeometry = new THREE.SphereGeometry(
+    1,
+    224,
+    144,
+  )
+  const wireGeometry = new THREE.IcosahedronGeometry(1, 15)
+  const vertexCommon = common + deform + '\n'
   const sphere = new THREE.Mesh(
-    new THREE.SphereGeometry(1, 224, 144),
+    surfaceGeometry,
     new THREE.ShaderMaterial({
       uniforms: shared,
-      vertexShader: common + vertex.trim(),
+      vertexShader: vertexCommon + vertex.trim(),
       fragmentShader: common + fragment.trim(),
     }),
   )
+  const additive = {
+    uniforms: shared,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  }
+  const particles = new THREE.Points(
+    pointCloud(),
+    new THREE.ShaderMaterial({
+      ...additive,
+      vertexShader: vertexCommon + pointsVertex,
+      fragmentShader: pointsFragment,
+    }),
+  )
+  const arcs = new THREE.Mesh(
+    ribbons(),
+    new THREE.ShaderMaterial({
+      ...additive,
+      side: THREE.DoubleSide,
+      forceSinglePass: true,
+      vertexShader: vertexCommon + arcsVertex,
+      fragmentShader: common + arcsFragment,
+    }),
+  )
+  arcs.frustumCulled = false
   const background = new THREE.Mesh(
     new THREE.PlaneGeometry(2, 2),
     new THREE.ShaderMaterial({
@@ -56,7 +133,7 @@ export function makeSphere(
   )
   background.frustumCulled = false
   background.renderOrder = -1
-  scene.add(background, sphere)
+  scene.add(background, sphere, particles, arcs)
   return {
     draw(
       renderer: THREE.WebGLRenderer,
@@ -89,11 +166,27 @@ export function makeSphere(
         angle + time * 0.104,
         -0.26,
       )
+      const style = shared.mode.value
+      // Keep the shell translucent on small screens by limiting particle overlap.
+      const diameter = size.value * h
+      particles.geometry.setDrawRange(
+        0,
+        Math.min(42000, Math.max(9000, Math.round(0.27 * diameter * diameter))),
+      )
+      sphere.geometry = style === 3 ? wireGeometry : surfaceGeometry
+      sphere.visible = style !== 2 && shared.burst.value < 0.8
+      particles.visible = style === 2 || shared.burst.value > 0.001
+      arcs.visible = style === 4 && shared.burst.value < 0.8
+      particles.quaternion.copy(sphere.quaternion)
+      arcs.quaternion.copy(sphere.quaternion)
       density.value = stars
       renderer.render(scene, camera)
     },
     dispose() {
-      for (const obj of [sphere, background]) {
+      surfaceGeometry.dispose()
+      wireGeometry.dispose()
+      sphere.material.dispose()
+      for (const obj of [particles, arcs, background]) {
         obj.geometry.dispose()
         obj.material.dispose()
       }

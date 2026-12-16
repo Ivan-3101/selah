@@ -6,8 +6,43 @@ float ribbon(float distanceToLine, float width) {
   return exp(-x*x);
 }
 
+varying vec3 barycentric;
+
+// A dark studio with two tall softboxes, ceiling panels and a low horizon.
+vec3 studio(vec3 r, float fresnel){
+  vec3 metal = vec3(.022,.024,.045);
+  float sky = smoothstep(-.04,.1,r.y);
+  metal += sky*mix(cold,vec3(1.),.48)*(.06+.53*r.y*r.y);
+  metal += mix(mid,hot,.64)*(.25*ribbon(r.y+.19,.12)+.15*ribbon(r.y+.45,.38));
+  metal += mix(vec3(1.),cold,.29)*1.6*ribbon(r.y-.085,.064);
+  metal += vec3(1.,.94,.87)*2.3*ribbon(r.y-.028,.012);
+  float window = dot(r, normalize(vec3(-.98,.33,-.08)));
+  float edge = dot(r, normalize(vec3(.8,.14,.5)));
+  metal += mix(cold,vec3(1.),.64)*(.8*ribbon(window-.85,.062)+1.6*ribbon(window-.935,.017));
+  metal += mid*(1.2*ribbon(edge-.82,.038)+.4*ribbon(edge-.73,.019));
+  metal += hot*.72*ribbon(r.y+.58,.035);
+  metal += mix(cold,mid,.5)*.46*ribbon(r.y+.7,.115);
+  metal += vec3(.75,.84,1.)*1.9*ribbon(r.y+.84,.024);
+  metal += 2.8*vec3(.92,.96,1.)*ribbon(r.y-.83,.082);
+  metal += (cold+hot)*.42*fresnel;
+  return 1.-exp(-metal*1.24);
+}
+
+// Surface lightning. A continuous 3D field avoids a seam at the poles.
+float veins(vec3 p, float t){
+  vec3 q = p*4.2;
+  q += .52*sin(q.yzx*1.5+t)+.26*sin(q.zxy*3.6-t*.8);
+  q += .105*cos(q.zxy*8.+t)+.048*sin(q.yxz*16.-t*1.6);
+  return abs(sin(q.x+t*.7)+sin(q.y+q.z*.54-t*.5)+.65*cos(q.z*1.42+t));
+}
+
 void main(){
   vec3 p = normalize(direction);
+  if (burst > .001) {
+    vec3 cell = floor(p*43.);
+    float seed = fract(sin(dot(cell,vec3(78.2,64.1,12.3)))*43758.5);
+    if (seed < burst*1.28) discard;
+  }
   vec3 n = normalize(surfaceNormal);
   vec3 eye = normalize(-viewPosition);
   vec3 reflection = reflect(-eye,n);
@@ -20,6 +55,33 @@ void main(){
   vec3 ice = mix(cold, vec3(.16,.96,1.), .72);
   vec3 rose = mix(mid, hot, .38);
   vec3 iridescent = mix(ice,rose,tintMix);
+  if(mode == 1.) {
+    gl_FragColor = vec4(studio(reflection,rim),1.);
+    return;
+  }
+  if(mode == 3.) {
+    // Non-indexed icosphere vertices give one barycentric coordinate per corner.
+    vec3 edge = barycentric / max(fwidth(barycentric),vec3(.00001));
+    float d = min(edge.x,min(edge.y,edge.z));
+    float line = 1.-smoothstep(.14,.93,d);
+    vec3 neon = mix(ice,mid,.5+.5*sin(4.*p.y+time*.43+2.*p.x));
+    vec3 glow = neon*(.035 + .47*rim + .23*exp(-d*.95));
+    glow += (neon+.19)*line*(.7+crest+sound.z*.46);
+    glow += hot*crest*.32;
+    gl_FragColor = vec4(1.-exp(-glow*1.45),1.);
+    return;
+  }
+  if(mode == 4.) {
+    float bolt = min(veins(p,time*.55),veins(p.zxy*1.48,-time*.32+2.)*1.7);
+    float pool = .5+.5*sin(4.*p.x+5.*p.y+time*.58);
+    vec3 plasma = mix(cold,mid,pool);
+    float fire = exp(-bolt*5.)*.65 + (1.-smoothstep(.005,.024+.48*fwidth(bolt),bolt))*1.6;
+    vec3 radiance = plasma*(.065+.23*pool+rim*1.6+.35*crest);
+    radiance += mix(plasma,ice,.37)*fire*(.65+sound.z+.6*pool);
+    radiance += (ice+.2)*rim*rim*1.8 + hot*crest*.34;
+    gl_FragColor=vec4(1.-exp(-radiance*1.13),1.);
+    return;
+  }
   vec3 base = vec3(.009,.006,.035) + cold*vec3(.025,.025,.11);
   vec3 col = base + mid * (.025+.085*tintMix);
   // Broad studio reflections give the moving ridges a sense of volume.

@@ -67,6 +67,11 @@ export class Response {
   impact = 0
   age = 1
   strength = 0
+  private kickAge = 1
+  private kick = 0
+  private burstAge = 2
+  scatter = 0
+  explosion = 0
 
   update(input: Energy, detail: Float32Array, dt: number) {
     const bass = this.low.follow(input.bass, 0.012, dt)
@@ -88,6 +93,25 @@ export class Response {
       this.strength = Math.min(1, onset * 1.28)
       this.impact = this.strength
     }
+    // Only low-frequency attacks disperse particles. Reserve the longer
+    // breakup for strong kicks, with time for the surface to re-form.
+    this.kickAge += dt
+    this.burstAge += dt
+    if (this.low.rise > 0.34 && this.kickAge > 0.22) {
+      this.kickAge = 0
+      this.kick = Math.min(1, this.low.rise * 1.4)
+    }
+    if (this.low.rise > 0.66 && input.bass > 0.009 && this.burstAge > 1.15) {
+      this.burstAge = 0
+    }
+    this.scatter = this.kick * pulse(this.kickAge, 0.085, 0.46)
+    this.explosion = pulse(this.burstAge, 0.19, 0.96)
     return { bass, mids, highs }
   }
+}
+
+function pulse(age: number, attack: number, duration: number) {
+  if (age >= duration) return 0
+  const x = age < attack ? age / attack : (duration - age) / (duration - attack)
+  return x * x * (3 - 2 * x)
 }

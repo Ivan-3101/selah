@@ -30,12 +30,14 @@ import {
 import '@fontsource-variable/manrope'
 import './style.css'
 import { Player } from './audio'
-import { mount, scenes, palettes, type Options } from './galaxy'
+import { mount, styles, palettes, type Options } from './engine'
 
 const player = new Player()
 const defaults: Options = {
-  scene: 0,
-  response: 1,
+  style: 0,
+  response: 0.8,
+  dynamic: false,
+  explosions: false,
   speed: 1,
   density: 0.75,
   palette: 0,
@@ -134,7 +136,7 @@ function App() {
     refresh()
   }
   function cycle(n: number) {
-    change({ scene: (settings.scene + scenes.length + n) % scenes.length })
+    change({ style: (settings.style + styles.length + n) % styles.length })
   }
   async function run(task: () => Promise<unknown>) {
     if (busy) return
@@ -214,7 +216,7 @@ function App() {
         ref={canvas}
         data-immersive={hidden}
         aria-label={
-          scenes[settings.scene] + ' visualizer. Drag horizontally to rotate.'
+          styles[settings.style] + ' visualizer. Drag horizontally to rotate.'
         }
         onClick={() => {
           open('')
@@ -317,6 +319,20 @@ function App() {
                       ))}
                     </div>
                   </div>
+                  {(['dynamic', 'explosions'] as const).map((key) => (
+                    <button
+                      key={key}
+                      role="switch"
+                      className="effect"
+                      aria-checked={settings[key]}
+                      onClick={() => change({ [key]: !settings[key] })}
+                    >
+                      {key === 'dynamic'
+                        ? 'Dynamic colours'
+                        : 'Bass explosions'}
+                      <span />
+                    </button>
+                  ))}
                   {(['response', 'speed', 'density'] as const).map((key, i) => (
                     <label key={key}>
                       <span className="row">
@@ -337,7 +353,7 @@ function App() {
                   ))}
                   <button
                     onClick={() =>
-                      change({ ...defaults, scene: settings.scene })
+                      change({ ...defaults, style: settings.style })
                     }
                   >
                     <RotateCcw size={16} />
@@ -348,28 +364,31 @@ function App() {
             </aside>
           )}
           <footer>
-            <section className="scene" aria-label="Scene">
+            <section className="scene" aria-label="Sphere style">
               <Icon
                 className="glass"
-                name="Previous scene"
+                name="Previous style"
                 onClick={() => cycle(-1)}
               >
                 <ChevronLeft />
               </Icon>
               <div>
-                <h1 aria-live="polite">{scenes[settings.scene]}</h1>
+                <h1 aria-live="polite">{styles[settings.style]}</h1>
                 <div className="dots">
-                  {scenes.map((s, i) => (
-                    <i
+                  {styles.map((s, i) => (
+                    <button
                       key={s}
-                      className={i === settings.scene ? 'active' : ''}
+                      title={s}
+                      aria-label={'Show ' + s}
+                      aria-pressed={i === settings.style}
+                      onClick={() => change({ style: i })}
                     />
                   ))}
                 </div>
               </div>
               <Icon
                 className="glass"
-                name="Next scene"
+                name="Next style"
                 onClick={() => cycle(1)}
               >
                 <ChevronRight />
@@ -381,7 +400,7 @@ function App() {
                   <b />
                 </div>
                 <div>
-                  <strong>{busy ? 'Loading…' : player.title}</strong>
+                  <strong>{busy ? 'Loadingâ€¦' : player.title}</strong>
                   <small>
                     {live
                       ? 'Live capture'
@@ -456,7 +475,7 @@ function App() {
                   </>
                 )}
                 <Icon
-                  name="Hide controls (H). Click the scene to restore."
+                  name="Hide controls (H). Click the sphere to restore."
                   onClick={() => {
                     open('')
                     hide(true)

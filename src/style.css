@@ -147,23 +147,29 @@ footer {
 h1 {
   font-size: 21px;
   font-weight: 550;
-  min-width: 104px;
+  min-width: 150px;
   letter-spacing: 0.015em;
   margin: 0;
   text-shadow: 0 1px 7px #000;
 }
 .dots {
   justify-content: center;
-  gap: 6px;
-  margin-top: 9px;
+  gap: 0;
+  margin-top: 1px;
 }
-.dots i {
+.dots button {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+.dots button::before {
+  content: '';
   background: #ffffff4d;
   width: 5px;
   height: 5px;
   border-radius: 6px;
 }
-.dots .active {
+.dots [aria-pressed='true']::before {
   background: var(--accent);
   width: 15px;
 }
@@ -359,6 +365,34 @@ aside > button {
 aside > button svg:nth-child(2) {
   margin-left: auto;
   color: var(--accent);
+}
+aside .effect {
+  justify-content: space-between;
+  padding: 9px 0;
+  font-weight: 500;
+}
+.effect span {
+  width: 36px;
+  height: 21px;
+  background: #ffffff30;
+  padding: 3px;
+  border-radius: 20px;
+}
+.effect span::before {
+  content: '';
+  display: block;
+  width: 15px;
+  height: 15px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.18s;
+}
+.effect[aria-checked='true'] span {
+  background: var(--accent);
+}
+.effect[aria-checked='true'] span::before {
+  background: #131023;
+  transform: translateX(15px);
 }
 aside p {
   font-size: 13px;
