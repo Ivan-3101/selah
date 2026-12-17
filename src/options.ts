@@ -5,6 +5,8 @@ export const styles = [
   'Wireframe',
 ] as const
 export const atmospheres = ['Classic', 'Aurora', 'Nebula'] as const
+export const responseModes = ['Classic', 'Precision', 'Expressive'] as const
+export type ResponseMode = (typeof responseModes)[number]
 export const palettes = [
   ['#637cff', '#bb79ff', '#ffc6af'],
   ['#297774', '#47e4dc', '#f2ffbc'],
@@ -19,6 +21,7 @@ const skyDefaults = {
 export const defaults = {
   style: 0,
   ...skyDefaults,
+  responseMode: 'Classic' as ResponseMode,
   response: 0.8,
   speed: 1,
   density: 0.75,
@@ -46,8 +49,12 @@ export function readPresets(json: string | null): Preset[] {
   if (!Array.isArray(list)) throw Error('Invalid presets')
   return list.filter((p) => {
     if (!p?.options || typeof p.name !== 'string') return false
-    // Presets saved before the Atmosphere tab used the classic starfield.
-    const s = { ...skyDefaults, ...p.options }
+    // Older presets used the original response and starfield.
+    const s = {
+      ...skyDefaults,
+      responseMode: defaults.responseMode,
+      ...p.options,
+    }
     p.options = s
     for (const [key, value] of Object.entries(defaults)) {
       if (typeof value === 'boolean' && typeof s[key] !== 'boolean')
@@ -63,6 +70,7 @@ export function readPresets(json: string | null): Preset[] {
         return false
     }
     return (
+      responseModes.includes(s.responseMode) &&
       Number.isInteger(s.style) &&
       Number.isInteger(s.atmosphere) &&
       s.atmosphere < atmospheres.length &&

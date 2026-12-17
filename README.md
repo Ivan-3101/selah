@@ -14,13 +14,23 @@ To see how the two effects work independently, open **Visual settings**. Try **D
 
 | Tab | What you can change |
 | --- | --- |
-| Sphere | Sensitivity, deformation, smoothness, size, motion speed and adaptive response |
+| Sphere | Musical response, sensitivity, deformation, smoothness, size, motion speed and adaptive response |
 | Lighting | Custom three-colour palette, colour speed, lightning in Energy, glow and trails |
 | Atmosphere | Background, brightness, drift speed, music response and star density |
 | Camera | Auto orbit, music-driven zoom and recentering |
 | Presets | Save, apply, update or delete a named combination of style, palette and controls |
 
 Presets use browser storage on the current origin. A different port, browser profile or domain has a separate list. You can apply the saved camera controls and choose a fresh viewing angle by dragging.
+
+## Compare musical response
+
+Press **R** during a familiar passage to change how the sphere moves. Watch its outline as a kick follows a hi-hat. You can also choose a mode in **Visual settings → Sphere** and save it with a preset.
+
+| Mode | What to watch |
+| --- | --- |
+| Classic | The original flowing motion with a shared impact across frequencies. This is the default, including for older presets. |
+| Precision | A distinct expansion on bass attacks, a quick return between hits and fine ripples on higher notes. |
+| Expressive | The same independent attack detection with gentler pulses, longer waves and more movement between beats. |
 
 ## Choose an atmosphere
 
@@ -53,6 +63,7 @@ Use the arrows or dots to switch between **Energy**, **Original**, **Liquid Meta
 | Shortcut | Action |
 | --- | --- |
 | Left / Right | Change sphere style |
+| R | Cycle Classic, Precision and Expressive, even with controls hidden |
 | A | Cycle backgrounds, even with controls hidden |
 | Space | Play or pause when the canvas has focus |
 | F | Toggle fullscreen |

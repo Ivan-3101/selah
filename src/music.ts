@@ -1,4 +1,5 @@
 import type { Energy } from './spectrum.ts'
+import { Attacks } from './motion.ts'
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n))
 const follow = (a: number, b: number, dt: number, seconds: number) =>
@@ -56,6 +57,7 @@ class Tempo {
 }
 
 export class Music {
+  readonly attacks = new Attacks()
   private tempo = new Tempo()
   private now = 0
   private peak = 0.025
@@ -81,6 +83,7 @@ export class Music {
     return 'Steady'
   }
   update(input: Energy, dt: number) {
+    this.attacks.update(input, dt)
     this.now += dt
     const { bass, mids, highs } = input
     const levels = [bass, mids, highs]

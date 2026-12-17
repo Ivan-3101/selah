@@ -20,6 +20,15 @@ try {
   await p.screenshot({ path: 'test-results/desktop.png' })
   const click = (name) => p.getByRole('button', { name, exact: true }).click()
   await click('Play')
+  await p.keyboard.press('h')
+  for (const mode of ['Precision', 'Expressive', 'Classic']) {
+    await p.keyboard.press('r')
+    assert.match(await p.getByRole('status').innerText(), new RegExp(mode))
+  }
+  await p.keyboard.press('h')
+  assert.ok(
+    await p.getByRole('button', { name: 'Pause', exact: true }).isVisible(),
+  )
   await p.waitForTimeout(1400)
   await p.screenshot({ path: 'test-results/playing.png' })
   await click('Pause')

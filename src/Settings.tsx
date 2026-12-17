@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import {
   atmospheres,
+  responseModes,
   styles,
   defaults,
   palettes,
@@ -22,6 +23,11 @@ import {
 
 const tabs = ['Sphere', 'Lighting', 'Atmosphere', 'Camera', 'Presets'] as const
 const skyIcons = [Stars, Waves, CloudMoon]
+const responseHints = {
+  Classic: 'Original motion with a shared pulse across all frequencies.',
+  Precision: 'Quick bass hits, fine treble detail and a fast return to rest.',
+  Expressive: 'Distinct hits with longer, flowing movements between beats.',
+}
 type SliderKey = {
   [K in keyof Options]: Options[K] extends number ? K : never
 }[keyof Options]
@@ -112,6 +118,26 @@ export function Settings({ settings: s, change, recenter }: Props) {
       </div>
       {tab === 'Sphere' && (
         <>
+          <div className="row">
+            <strong>Musical response</strong>
+            <kbd>R</kbd>
+          </div>
+          <div
+            className="tabs responses"
+            role="group"
+            aria-label="Musical response"
+          >
+            {responseModes.map((mode) => (
+              <button
+                key={mode}
+                aria-pressed={s.responseMode === mode}
+                onClick={() => change({ responseMode: mode })}
+              >
+                {mode}
+              </button>
+            ))}
+          </div>
+          <p className="response-hint">{responseHints[s.responseMode]}</p>
           {range('response', 'Audio sensitivity')}
           {range('deformation', 'Deformation', 1.5)}
           {range('smoothness', 'Surface smoothness', 1)}
@@ -267,6 +293,8 @@ export function Settings({ settings: s, change, recenter }: Props) {
                   <small>
                     {styles[p.options.style]} ·{' '}
                     {atmospheres[p.options.atmosphere]}
+                    {' · '}
+                    {p.options.responseMode}
                   </small>
                 </span>
               </button>

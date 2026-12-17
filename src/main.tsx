@@ -31,7 +31,13 @@ import '@fontsource-variable/manrope'
 import './style.css'
 import { Player } from './audio'
 import { mount } from './engine'
-import { atmospheres, defaults, styles, type Options } from './options'
+import {
+  atmospheres,
+  defaults,
+  responseModes,
+  styles,
+  type Options,
+} from './options'
 import { Settings } from './Settings'
 
 const player = new Player()
@@ -146,6 +152,7 @@ function App() {
   const [hidden, hide] = useState(false)
   const [full, setFull] = useState(false)
   const [notice, message] = useState('')
+  const [showResponse, setShowResponse] = useState(false)
   const [graphics, ready] = useState(true)
   const [busy, loading] = useState(false)
   const previousVolume = useRef(0.65)
@@ -182,6 +189,12 @@ function App() {
     )
 
   useEffect(() => {
+    if (!showResponse) return
+    const timer = window.setTimeout(() => setShowResponse(false), 1350)
+    return () => window.clearTimeout(timer)
+  }, [showResponse, settings.responseMode])
+
+  useEffect(() => {
     player.changed = refresh
     try {
       return mount(
@@ -207,6 +220,14 @@ function App() {
       }
       if (e.target instanceof HTMLInputElement && e.target.type === 'text')
         return
+      if (e.key.toLowerCase() === 'r' && !e.repeat) {
+        const next =
+          (responseModes.indexOf(settings.responseMode) + 1) %
+          responseModes.length
+        change({ responseMode: responseModes[next] })
+        setShowResponse(true)
+        return
+      }
       if (e.key.toLowerCase() === 'a' && !e.repeat) {
         change({ atmosphere: (settings.atmosphere + 1) % atmospheres.length })
         return
@@ -467,6 +488,11 @@ function App() {
           e.target.value = ''
         }}
       />
+      {showResponse && !notice && (
+        <div className="response-toast glass" role="status">
+          <kbd>R</kbd> {settings.responseMode}
+        </div>
+      )}
       {notice && (
         <div className="notice glass" role="alert">
           {notice}

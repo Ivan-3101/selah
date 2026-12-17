@@ -26,6 +26,16 @@ The analyser tracks recent peaks across several seconds. Fast and slow averages 
 
 Turn off Adaptive response to compare the direct frequency response with this longer-term modulation.
 
+### Compare two closely spaced hits
+
+Classic gives every impact a shared 185 ms cooldown. If a high-frequency hit starts that cooldown and a kick follows 125 ms later, the bass level still moves the sphere, but the kick cannot start a new impact.
+
+Precision and Expressive use [independent attack detectors](../src/motion.ts) for bass, mids and treble. Each detector compares the current level with a short average. A sudden rise triggers a pulse, and the difference must fall again before the next trigger. Only bass starts the broad expansion. A high note can excite its own patch of the surface at the same time.
+
+The detector runs on each audio sample from the analyser. The renderer advances the wave between samples, so several frames can follow the same attack smoothly on high-refresh displays. The bass pulse takes 54 ms in Precision or 98 ms in Expressive to fall to about 37% of its initial strength. Both react to measured attacks. Neither invents hits from the tempo estimate.
+
+The [motion tests](../tests/motion.test.mjs) reproduce the 125 ms case, simultaneous hits and recovery. The [browser test](../tests/sphere.mjs) compares rendered pixels from isolated tones and silence in all three modes.
+
 ## 3. Sculpt the sphere
 
 [sphere.ts](../src/sphere.ts) creates a sphere from triangles and views it through a perspective camera. Every frame [sphere.vert](../src/sphere.vert) and [deform.glsl](../src/deform.glsl) move the vertices along their original directions. Bass bends the silhouette in broad lobes, midrange energy folds the surface, and treble adds smaller ripples. Sharp attacks send a ridge across the sphere.

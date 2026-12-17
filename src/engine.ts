@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { makeSphere } from './sphere'
 import { Response, type Energy } from './spectrum'
+import { MusicalResponse } from './motion'
 
 import { styles, palettes, type Options } from './options'
 import type { Music } from './music'
@@ -11,6 +12,7 @@ const float ENERGY = ${styles.indexOf('Energy')}.0;
 const float METAL = ${styles.indexOf('Liquid Metal')}.0;
 const float WIREFRAME = ${styles.indexOf('Wireframe')}.0;
 uniform vec3 sound, cold, mid, hot;
+uniform float responseMode;
 uniform float hit, waveRadius, wavePower, sensitivity;
 uniform float spectrum[32];
 float note(float t){
@@ -32,7 +34,8 @@ export function mount(
     alpha: false,
     antialias: false,
   })
-  const response = new Response()
+  const classic = new Response()
+  const musical = new MusicalResponse()
   const u = {
     lightning: { value: 1 },
     deformation: { value: 1 },
@@ -42,7 +45,8 @@ export function mount(
     hit: { value: 0 },
     waveRadius: { value: 0 },
     wavePower: { value: 0 },
-    spectrum: { value: response.spectrum },
+    spectrum: { value: classic.spectrum },
+    responseMode: { value: 0 },
     sensitivity: { value: 1 },
     time: { value: 0 },
     aspect: { value: 1 },
@@ -120,15 +124,26 @@ export function mount(
       base.forEach((color, i) => color.set(palette[i]).convertLinearToSRGB())
     }
     const music = analysis()
-    const { bass, mids, highs } = response.update(read(), detail, dt)
+    const original = options.responseMode === 'Classic'
+    const expressive = options.responseMode === 'Expressive'
+    // Keep both histories warm for instant comparisons during playback.
+    const levels = classic.update(read(), detail, dt)
+    musical.update(music.attacks, detail, dt, expressive)
+    const response = original ? classic : musical
+    const { bass, mids, highs } = original ? levels : musical
+    u.responseMode.value = original ? 0 : expressive ? 2 : 1
+    u.spectrum.value = response.spectrum
     const adaptive = options.adaptive
     const intensity = adaptive
       ? music.energy *
         (0.6 + 0.25 * music.sustain + 0.18 * music.buildup + 0.38 * music.drop)
       : 0.7 * response.impact
-    const gain =
-      options.response *
-      (adaptive ? clamp(0.49 + 0.79 * intensity, 0.49, 1.15) : 1)
+    // The first hit in a quiet section arrives before the slower energy
+    // estimate catches up. Give it enough gain to read immediately.
+    const adaptiveGain = original
+      ? clamp(0.49 + 0.79 * intensity, 0.49, 1.15)
+      : Math.min(1.12, 0.81 + 0.4 * intensity)
+    const gain = options.response * (adaptive ? adaptiveGain : 1)
     const drive = (u.drive.value = Math.min(1.4, options.response * intensity))
     u.lightning.value = options.lightning
     u.deformation.value = options.deformation
@@ -137,16 +152,23 @@ export function mount(
     u.sensitivity.value = gain
     u.sound.value.set(bass, mids, highs).multiplyScalar(gain)
     const hit = (u.hit.value = response.impact * gain)
-    u.waveRadius.value = 0.08 + response.age * 2.65
+    const duration = original ? 0.72 : expressive ? 0.46 : 0.25
+    u.waveRadius.value =
+      0.08 + response.age * (original ? 2.65 : 1.9 / duration)
     u.wavePower.value =
-      gain * response.strength * Math.max(0, 1 - response.age / 0.72)
+      gain * response.strength * Math.max(0, 1 - response.age / duration)
     const tempo = adaptive && music.bpm ? clamp(music.bpm / 110, 0.7, 1.35) : 1
-    u.time.value +=
-      dt *
-      options.speed *
-      ((adaptive ? 0.65 + drive * 0.69 : 1) * tempo +
-        gain * (mids + highs * 0.6) +
-        hit * 2.3)
+    const classicSpeed =
+      (adaptive ? 0.65 + drive * 0.69 : 1) * tempo +
+      gain * (mids + highs * 0.6) +
+      hit * 2.3
+    const activity = gain * (bass * 0.55 + mids + highs * 0.7)
+    const speed = original
+      ? classicSpeed
+      : expressive
+        ? (0.29 + drive * 0.58) * tempo + activity + hit
+        : 0.06 + activity + hit * 0.65
+    u.time.value += dt * options.speed * speed
     if (options.orbit) {
       orbit += dt * options.speed * (0.082 + drive * 0.045)
       travel = 0.18 * Math.sin(orbit * 0.76)
@@ -154,11 +176,14 @@ export function mount(
     view.yaw = THREE.MathUtils.damp(view.yaw, yaw + orbit, 14, dt)
     view.pitch = THREE.MathUtils.damp(view.pitch, pitch + travel, 14, dt)
     const push =
-      options.camera * (0.055 * bass * gain + 0.029 * hit + 0.035 * drive)
+      options.camera *
+      (original
+        ? 0.055 * bass * gain + 0.029 * hit + 0.035 * drive
+        : (0.04 * bass * gain + 0.022 * hit) * (expressive ? 1 : 0.42))
     view.zoom = THREE.MathUtils.damp(
       view.zoom,
       zoom * (1 + push),
-      push > 0.04 ? 6 : 3.4,
+      original ? (push > 0.04 ? 6 : 3.4) : expressive ? 7 : 15,
       dt,
     )
     // Advance colour only with music. Spectral balance shifts the hue

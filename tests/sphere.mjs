@@ -41,41 +41,45 @@ try {
   await click('Audio source')
   await click('Share screen audio')
   await page.keyboard.press('h')
-  const results = await page.evaluate(async () => {
-    const canvas = document.querySelector('canvas')
-    const buffer = document.createElement('canvas')
-    buffer.width = 200
-    buffer.height = 150
-    const ctx = buffer.getContext('2d', { willReadFrequently: true })
-    async function frame(hz) {
-      window.tone(hz)
-      await new Promise((r) => setTimeout(r, 1400))
-      return new Promise((resolve) =>
-        requestAnimationFrame(() => {
-          ctx.drawImage(canvas, 0, 0, 200, 150)
-          resolve(ctx.getImageData(0, 0, 200, 150).data)
-        }),
-      )
-    }
-    const samples = []
-    for (const hz of [0, 70, 700, 5200, 0]) samples.push(await frame(hz))
-    const delta = (a, b) =>
-      a.reduce((sum, v, i) => sum + Math.abs(v - b[i]), 0) / a.length
-    return [
-      delta(samples[0], samples[1]),
-      delta(samples[0], samples[2]),
-      delta(samples[0], samples[3]),
-      delta(samples[1], samples[2]),
-      delta(samples[2], samples[3]),
-      delta(samples[0], samples[4]),
-    ]
-  })
-  console.log(
-    'Pixel differences for bass, mids, treble, bass vs. mids, mids vs. treble, restored silence',
-    results,
-  )
-  assert.ok(results.slice(0, 5).every((v) => v > 1))
-  assert.ok(results[5] < 0.6)
+  for (const mode of ['Classic', 'Precision', 'Expressive']) {
+    if (mode !== 'Classic') await page.keyboard.press('r')
+    const results = await page.evaluate(async () => {
+      const canvas = document.querySelector('canvas')
+      const buffer = document.createElement('canvas')
+      buffer.width = 200
+      buffer.height = 150
+      const ctx = buffer.getContext('2d', { willReadFrequently: true })
+      async function frame(hz) {
+        window.tone(hz)
+        await new Promise((r) => setTimeout(r, 1400))
+        return new Promise((resolve) =>
+          requestAnimationFrame(() => {
+            ctx.drawImage(canvas, 0, 0, 200, 150)
+            resolve(ctx.getImageData(0, 0, 200, 150).data)
+          }),
+        )
+      }
+      const samples = []
+      for (const hz of [0, 70, 700, 5200, 0]) samples.push(await frame(hz))
+      const delta = (a, b) =>
+        a.reduce((sum, v, i) => sum + Math.abs(v - b[i]), 0) / a.length
+      return [
+        delta(samples[0], samples[1]),
+        delta(samples[0], samples[2]),
+        delta(samples[0], samples[3]),
+        delta(samples[1], samples[2]),
+        delta(samples[2], samples[3]),
+        delta(samples[0], samples[4]),
+      ]
+    })
+    console.log(
+      mode,
+      'Pixel differences for bass, mids, treble, bass vs. mids, mids vs. treble, restored silence',
+      results,
+    )
+    assert.ok(results.slice(0, 5).every((v) => v > 1))
+    assert.ok(results[5] < 0.6)
+  }
 } finally {
   await browser.close()
 }
