@@ -7,6 +7,23 @@ import fragment from './sphere.frag?raw'
 import deform from './deform.glsl?raw'
 import arcsVertex from './arcs.vert?raw'
 import arcsFragment from './arcs.frag?raw'
+import skyFragment from './sky.frag?raw'
+
+// A small, repeatable source of four independent noise channels. The GPU
+// interpolates between texels as the atmosphere drifts.
+function makeNoise() {
+  const data = new Uint8Array(256 * 256 * 4)
+  let seed = 53
+  for (let i = 0; i < data.length; i++) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    data[i] = seed >>> 24
+  }
+  const map = new THREE.DataTexture(data, 256, 256)
+  map.wrapS = map.wrapT = THREE.RepeatWrapping
+  map.minFilter = map.magFilter = THREE.LinearFilter
+  map.needsUpdate = true
+  return map
+}
 
 function ribbons() {
   const vertices: number[] = []
@@ -39,6 +56,13 @@ export function makeSphere(
   const center = { value: 0.18 }
   const size = { value: 0.52 }
   const density = { value: 0.75 }
+  const sky = {
+    noiseMap: { value: makeNoise() },
+    atmosphere: { value: 0 },
+    skyTime: { value: 0 },
+    brightness: { value: 1 },
+    swell: { value: 0 },
+  }
   const surfaceGeometry: THREE.BufferGeometry = new THREE.SphereGeometry(
     1,
     224,
@@ -71,37 +95,12 @@ export function makeSphere(
   const background = new THREE.Mesh(
     new THREE.PlaneGeometry(2, 2),
     new THREE.ShaderMaterial({
-      uniforms: { ...shared, center, size, density },
+      uniforms: { ...shared, center, size, density, ...sky },
       depthTest: false,
       depthWrite: false,
       vertexShader:
         'varying vec2 coord; void main(){coord=position.xy;gl_Position=vec4(coord,0.,1.);}',
-      fragmentShader:
-        common +
-        `
-      uniform float center, size, density;
-      varying vec2 coord;
-      float hash(vec2 id) {return fract(sin(dot(id,vec2(57.1,173.9)))*43758.54);}
-      void main(){
-        vec2 xy = vec2(coord.x*aspect,coord.y-center);
-        vec2 p = xy/size;
-        float r = length(p);
-        vec3 glow = mix(cold,mid,smoothstep(-1.2,1.2,p.x-.3*p.y));
-        float d = max(0.,r-1.-sound.x*.13-hit*.13);
-        float fog = .5+.5*sin(p.x*2.5-time*.21+sin(p.y*3.+time*.1));
-        vec3 col=vec3(.006,.006,.025)+glow*(.095+.045*hit+.055*drive)*exp(-2.55*d);
-        col+=glowIntensity*(glow*.11*exp(-d*9.) + mix(mid,cold,fog)*exp(-d*1.35)*(.055+.065*fog+.05*drive));
-        col+=hot*.036*drive*exp(-abs(p.y)*1.8-r*.5);
-
-        vec2 uv = xy*19.;
-        vec2 id = floor(uv);
-        float seed = hash(id);
-        vec2 offset = vec2(hash(id+4.),hash(id+13.))*.8+.1;
-        float star = length(fract(uv)-offset);
-        float spark = exp(-star*63.)*step(1.-density*.36, seed);
-        col += spark*glow*(.76+.38*sin(time+seed*134.)+sound.z);
-        gl_FragColor=vec4(col,1.);
-      }`,
+      fragmentShader: common + skyFragment,
     }),
   )
   background.frustumCulled = false
@@ -154,6 +153,18 @@ export function makeSphere(
       arcs.visible = style === 'Energy'
       arcs.quaternion.copy(sphere.quaternion)
       density.value = options.density
+      const changedSky = sky.atmosphere.value !== options.atmosphere
+      sky.atmosphere.value = options.atmosphere
+      sky.brightness.value = options.skyBrightness
+      sky.skyTime.value += dt * options.speed * options.skySpeed
+      // Leave individual hits to the sphere. The sky follows longer swells.
+      const targetSwell = shared.drive.value * options.skyResponse
+      sky.swell.value = THREE.MathUtils.damp(
+        sky.swell.value,
+        targetSwell,
+        targetSwell > sky.swell.value ? 2 : 0.85,
+        dt,
+      )
       lighting.draw(
         renderer,
         scene,
@@ -161,12 +172,13 @@ export function makeSphere(
         options.glow,
         options.trails,
         dt,
-        previousStyle !== style,
+        previousStyle !== style || changedSky,
       )
       previousStyle = style
     },
     dispose() {
       lighting.dispose()
+      sky.noiseMap.value.dispose()
       surfaceGeometry.dispose()
       wireGeometry.dispose()
       sphere.material.dispose()

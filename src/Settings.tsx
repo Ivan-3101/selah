@@ -1,6 +1,16 @@
 import { useState, type CSSProperties } from 'react'
-import { RotateCcw, Trash2, Check, Plus, Crosshair } from 'lucide-react'
 import {
+  RotateCcw,
+  Trash2,
+  Check,
+  Plus,
+  Crosshair,
+  Stars,
+  Waves,
+  CloudMoon,
+} from 'lucide-react'
+import {
+  atmospheres,
   styles,
   defaults,
   palettes,
@@ -10,7 +20,8 @@ import {
   type Preset,
 } from './options'
 
-const tabs = ['Sphere', 'Lighting', 'Camera', 'Presets'] as const
+const tabs = ['Sphere', 'Lighting', 'Atmosphere', 'Camera', 'Presets'] as const
+const skyIcons = [Stars, Waves, CloudMoon]
 type SliderKey = {
   [K in keyof Options]: Options[K] extends number ? K : never
 }[keyof Options]
@@ -153,7 +164,36 @@ export function Settings({ settings: s, change, recenter }: Props) {
           {s.style === 0 && range('lightning', 'Lightning intensity')}
           {range('glow', 'Glow intensity')}
           {range('trails', 'Light trails', 1)}
+        </>
+      )}
+      {tab === 'Atmosphere' && (
+        <>
+          <div className="skies" role="group" aria-label="Atmosphere">
+            {atmospheres.map((sky, i) => {
+              const Icon = skyIcons[i]
+              return (
+                <button
+                  key={sky}
+                  aria-pressed={s.atmosphere === i}
+                  onClick={() => change({ atmosphere: i })}
+                >
+                  <Icon />
+                  {sky}
+                </button>
+              )
+            })}
+          </div>
+          {s.atmosphere !== 0 && (
+            <>
+              {range('skyBrightness', 'Atmosphere brightness')}
+              {range('skySpeed', 'Drift speed')}
+              {range('skyResponse', 'Music response')}
+            </>
+          )}
           {range('density', 'Star density', 1)}
+          <p>
+            Press <kbd>A</kbd> to cycle backgrounds, even with controls hidden.
+          </p>
         </>
       )}
       {tab === 'Camera' && (
@@ -224,7 +264,10 @@ export function Settings({ settings: s, change, recenter }: Props) {
                 />
                 <span>
                   {p.name}
-                  <small>{styles[p.options.style]}</small>
+                  <small>
+                    {styles[p.options.style]} ·{' '}
+                    {atmospheres[p.options.atmosphere]}
+                  </small>
                 </span>
               </button>
               <button

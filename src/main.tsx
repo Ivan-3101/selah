@@ -31,7 +31,7 @@ import '@fontsource-variable/manrope'
 import './style.css'
 import { Player } from './audio'
 import { mount } from './engine'
-import { defaults, styles, type Options } from './options'
+import { atmospheres, defaults, styles, type Options } from './options'
 import { Settings } from './Settings'
 
 const player = new Player()
@@ -207,6 +207,10 @@ function App() {
       }
       if (e.target instanceof HTMLInputElement && e.target.type === 'text')
         return
+      if (e.key.toLowerCase() === 'a' && !e.repeat) {
+        change({ atmosphere: (settings.atmosphere + 1) % atmospheres.length })
+        return
+      }
       if (e.key.toLowerCase() === 'h') {
         open('')
         hide(!hidden)
