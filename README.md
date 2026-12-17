@@ -15,11 +15,22 @@ To see how the two effects work independently, open **Visual settings**. Try **D
 | Tab | What you can change |
 | --- | --- |
 | Sphere | Sensitivity, deformation, smoothness, size, motion speed and adaptive response |
-| Lighting | Custom three-colour palette, colour speed, lightning in Energy, glow, trails and star density |
+| Lighting | Custom three-colour palette, colour speed, lightning in Energy, glow and trails |
+| Atmosphere | Background, brightness, drift speed, music response and star density |
 | Camera | Auto orbit, music-driven zoom and recentering |
 | Presets | Save, apply, update or delete a named combination of style, palette and controls |
 
 Presets use browser storage on the current origin. A different port, browser profile or domain has a separate list. You can apply the saved camera controls and choose a fresh viewing angle by dragging.
+
+## Choose an atmosphere
+
+Press **A** during playback to cycle through **Classic**, **Aurora** and **Nebula** without changing the sphere style. Classic keeps the original starfield and is the default for older presets.
+
+| Aurora | Nebula |
+| --- | --- |
+| ![Energy with flowing curtains of light](docs/aurora.jpg) | ![Energy with violet and blue interstellar clouds](docs/nebula.jpg) |
+
+Open **Visual settings → Atmosphere** to tune the sky. Try **Drift speed** at zero to hold the shapes in place while the music changes their brightness. **Music response** controls that brightness boost. Both skies follow the sphere's palette, including Dynamic colours.
 
 ## Listen
 
@@ -42,6 +53,7 @@ Use the arrows or dots to switch between **Energy**, **Original**, **Liquid Meta
 | Shortcut | Action |
 | --- | --- |
 | Left / Right | Change sphere style |
+| A | Cycle backgrounds, even with controls hidden |
 | Space | Play or pause when the canvas has focus |
 | F | Toggle fullscreen |
 | H | Hide or show controls |
@@ -71,6 +83,8 @@ Open the local address Vite prints. Run `npm test` for the spectrum and musical 
 Run `node tests/sphere.mjs` against the same server to check audio reactivity. It freezes rotation, feeds three tones into the shared audio input, and compares rendered frames with silence.
 
 Run `node tests/controls.mjs` to check the demo tempo, custom colours, preset persistence, orbit controls and small-screen layout.
+
+Run `node tests/atmosphere.mjs` to compare rendered sky pixels, check the sphere stays intact and verify the atmosphere controls and presets.
 
 ## Roadmap
 

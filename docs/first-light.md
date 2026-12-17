@@ -49,7 +49,17 @@ With **Dynamic colours** on, the balance between bass and treble shifts the hue 
 
 The camera orbits the centre in spherical coordinates. Horizontal drag changes longitude and vertical drag changes latitude. A damped zoom combines your scroll position and a small pulse from bass, with the strength controlled separately.
 
-## 6. Try a small change
+## 6. Look behind the sphere
+
+Press **A** to cycle between Classic, Aurora and Nebula. All three run in [sky.frag](../src/sky.frag) on a plane behind the sphere. The background uses screen coordinates so the camera can pulse to a kick without moving the entire sky.
+
+Aurora draws three overlapping curtains. Each pixel's distance from a winding curve determines its brightness. Light fades more slowly above each curve, giving the curtain a bright lower edge and a soft upper veil.
+
+Nebula starts with a small grid of repeatable random values generated once in [sphere.ts](../src/sphere.ts). The shader samples that texture at seven scales, rotating the grid between samples. Large patterns define the clouds and finer patterns add detail. The first set of clouds bends the coordinates used to sample the second set. This technique, called **domain warping**, creates the twisting edges of the gas. It costs more texture reads than Aurora.
+
+Try **Drift speed** at zero, then raise **Music response**. The sky brightens with sustained musical energy. A slower fade gives the sphere room to respond to individual hits while the background follows the longer passage. The sphere and sky share the same three palette colours.
+
+## 7. Try a small change
 
 In deform.glsl, find the line that adds ripples to the radius. Halve the coefficient multiplying the treble term and listen to a passage with cymbals. The fine texture should soften while the large bass-driven folds remain. Restore the value when done.
 
